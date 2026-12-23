@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex,nofollow,noimageindex">
-<meta name="app-ver" content="20261223162016">
+<meta name="app-ver" content="20261223163346">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -907,7 +907,12 @@ var TPKIND={
  ice:{n:'얼음',e:'🧊',box:1,r:.052,d:.00092,b:.1,f:.02,w:'얼음은 살짝만 보이고 떠요'},
  log:{n:'나무',e:'🪵',box:1,r:.062,d:.0006,b:.2,f:.6,w:'나무는 물에 떠요'},
  stone:{n:'돌',e:'🪨',r:.05,d:.0026,b:.05,f:.7,em:'🪨',w:'돌은 물에 가라앉아요'},
- anchor:{n:'쇠닻',e:'⚓',r:.055,d:.0078,b:.05,f:.7,em:'⚓',w:'쇠는 물에 풍덩 가라앉아요'}};
+ anchor:{n:'쇠닻',e:'⚓',r:.055,d:.0078,b:.05,f:.7,em:'⚓',w:'쇠는 물에 풍덩 가라앉아요'},
+ bean:{n:'콩주머니',e:'🔴',r:.036,d:.001,b:.1,f:.5},
+ melon:{n:'수박',e:'🍉',r:.066,d:.00094,b:.2,f:.4,em:'🍉',w:'수박은 커다랗지만 물에 떠요'},
+ key:{n:'열쇠',e:'🔑',r:.045,d:.0078,b:.05,f:.6,em:'🔑',w:'열쇠는 쇠라서 가라앉아요'},
+ spoon:{n:'숟가락',e:'🥄',r:.05,d:.0076,b:.05,f:.6,em:'🥄',w:'숟가락은 쇠라서 가라앉아요'},
+ bball:{n:'농구공',e:'🏀',r:.062,d:.0001,b:.6,f:.3,em:'🏀',w:'공은 속에 공기가 있어서 둥둥 떠요'}};
 var TPMODES=[['jelly','🍮','말랑 친구'],['ball','🏀','통통 공'],['block','🧱','와르르 블록'],['water','💧','퐁당 물놀이']];
 function tpSnd(kind,p){if(!st.snd)return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;bkAC=bkAC||new AC();if(bkAC.state==='suspended')bkAC.resume();
   var c=bkAC,t=c.currentTime,g=c.createGain(),v=Math.max(.02,Math.min(.35,p*.3));g.connect(c.destination);
@@ -927,11 +932,11 @@ function touchPlay(){
   [].forEach.call(app.querySelectorAll('[data-tm]'),function(b){b.onclick=function(){tpMode(S,b.getAttribute('data-tm'))}});
   var P=function(e){var r=S.cv.getBoundingClientRect();return{x:(e.clientX-r.left)*S.W/r.width,y:(e.clientY-r.top)*S.H/r.height}};
   S.cv.addEventListener('pointerdown',function(e){e.preventDefault();try{S.cv.setPointerCapture(e.pointerId)}catch(x){}
-    var p=P(e),q=S.ptr[e.pointerId]={x:p.x,y:p.y,x0:p.x,y0:p.y,t0:Date.now(),far:0,px:p.x,py:p.y};S.sc.down(q)});
-  S.cv.addEventListener('pointermove',function(e){var q=S.ptr[e.pointerId];if(!q)return;e.preventDefault();var p=P(e);q.px=q.x;q.py=q.y;q.x=p.x;q.y=p.y;q.far=Math.max(q.far,Math.sqrt((p.x-q.x0)*(p.x-q.x0)+(p.y-q.y0)*(p.y-q.y0)));if(S.sc.move)S.sc.move(q)});
-  var up=function(e){var q=S.ptr[e.pointerId];if(!q)return;delete S.ptr[e.pointerId];q.tap=e.type==='pointerup'&&q.far<14&&Date.now()-q.t0<300;S.sc.up(q)};
+    var p=P(e),q=S.ptr[e.pointerId]={x:p.x,y:p.y,x0:p.x,y0:p.y,t0:Date.now(),far:0,px:p.x,py:p.y};S.used=(S.used||0)+1;if(S.quiz&&S.quiz.down&&S.quiz.down(q)){q.eat=1;return}S.sc.down(q)});
+  S.cv.addEventListener('pointermove',function(e){var q=S.ptr[e.pointerId];if(!q)return;e.preventDefault();var p=P(e);q.px=q.x;q.py=q.y;q.x=p.x;q.y=p.y;q.far=Math.max(q.far,Math.sqrt((p.x-q.x0)*(p.x-q.x0)+(p.y-q.y0)*(p.y-q.y0)));if(!q.eat&&S.sc.move)S.sc.move(q)});
+  var up=function(e){var q=S.ptr[e.pointerId];if(!q)return;delete S.ptr[e.pointerId];q.tap=e.type==='pointerup'&&q.far<14&&Date.now()-q.t0<300;if(!q.eat)S.sc.up(q)};
   S.cv.addEventListener('pointerup',up);S.cv.addEventListener('pointercancel',up);
-  var rt=0;window.onresize=function(){clearTimeout(rt);rt=setTimeout(function(){if(S.id===VID)tpMode(S,S.mode,true)},250)};
+  var rt=0;window.onresize=function(){clearTimeout(rt);rt=setTimeout(function(){if(S.id===VID)tpMode(S,S.mode,true)},250)};S.qT=0;
   S.motion=function(e){var a=e.accelerationIncludingGravity;if(!S.tilt||!a||a.x==null)return;S.gotMotion=true;
     var ios=/iP(ad|hone|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1),k=(ios?1:-1)/9.81,x=a.x*k,y=a.y*k,o=window.orientation;if(o==null)o=(screen.orientation&&screen.orientation.angle)||0;if(o===270)o=-90;
     var gx=x,gy=-y;if(o===90){gx=-y;gy=-x}else if(o===-90){gx=y;gy=x}else if(o===180||o===-180){gx=-x;gy=y}
@@ -939,29 +944,30 @@ function touchPlay(){
   window.addEventListener('devicemotion',S.motion);
   tpMode(S,'jelly');
   var loop=function(now){if(S.id!==VID){window.removeEventListener('devicemotion',S.motion);if(S.eng)Matter.Engine.clear(S.eng);if(TP===S)TP=null;return}
-    var dt=Math.min(50,now-(S.last||now));S.last=now;S.acc+=dt;var n=0;while(S.acc>=1000/60-.5&&n<3){S.sc.step();S.acc-=1000/60;n++}if(n===3)S.acc=0;
-    S.sc.draw(S.ctx);requestAnimationFrame(loop)};
+    var dt=Math.min(50,now-(S.last||now));S.last=now;S.acc+=dt;var n=0;while(S.acc>=1000/60-.5&&n<3){S.sc.step();if(S.quiz&&S.quiz.step)S.quiz.step();S.acc-=1000/60;n++}if(n===3)S.acc=0;
+    S.sc.draw(S.ctx);if(S.quiz&&S.quiz.draw)S.quiz.draw(S.ctx);
+    if(!S.quiz){S.qT+=dt;if(S.qT>TPQ_EVERY&&S.used>=4){var busy=false;for(var z in S.ptr)busy=true;if(!busy)tpQuiz(S)}}requestAnimationFrame(loop)};
   requestAnimationFrame(loop)}
 
 function tpGrav(S){var k=TPGRAV[S.grav];if(S.mode==='water'&&S.grav!=='earth')k=1;return{x:S.tilt?S.g.x*k:0,y:S.tilt?S.g.y*k:k}}
 function tpMode(S,m,quiet){
   var top=S.st.getBoundingClientRect().top+(window.pageYOffset||0),w=Math.min(1120,S.st.parentNode.clientWidth-12),h=Math.max(300,(window.innerHeight||700)-top-118),dpr=Math.min(1.5,window.devicePixelRatio||1);
   S.W=w;S.H=h;S.u=Math.min(w,h*1.5);S.dpr=dpr;S.st.style.width=w+'px';S.st.style.height=h+'px';S.cv.width=Math.round(w*dpr);S.cv.height=Math.round(h*dpr);
-  if(S.eng){Matter.Engine.clear(S.eng);S.eng=null}S.ptr={};S.mode=m;S.lay.innerHTML='';
+  if(S.eng){Matter.Engine.clear(S.eng);S.eng=null}S.ptr={};S.mode=m;S.lay.innerHTML='';S.quiz=S.nextQ||null;S.nextQ=null;S.qT=0;S.used=0;
   if(m==='water')S.grav='earth';
   [].forEach.call(app.querySelectorAll('[data-tm]'),function(b){b.classList.toggle('on',b.getAttribute('data-tm')===m)});
-  S.sc=m==='jelly'?tpJelly(S):tpRigid(S,m);tpBar(S);
+  S.sc=m==='jelly'?tpJelly(S):tpRigid(S,m);if(S.quiz&&S.quiz.setup)S.quiz.setup();tpBar(S);
   if(!quiet)speak({jelly:'말랑 친구예요. 쭉 잡아당겼다가 놓아 봐요!',ball:'빈 곳을 누르면 공이 나와요. 잡아서 휙 던져 봐요!',block:'공룡 공을 뒤로 당겼다가 놓아 봐요. 와르르!',water:'물에 뜰까요, 가라앉을까요? 퐁당 넣어 봐요!'}[m])}
-function tpBar(S){var b=$('tpbar'),h='';
+function tpBar(S){var b=$('tpbar'),h='';if(S.quiz){b.innerHTML='<button class="tpb"><b>⏭️</b>나중에 풀기</button>';b.firstChild.onclick=function(){tpQuizEnd(S,0)};return}
   var pal=S.mode==='ball'?['bouncy','beach','bowl','balloon','wood']:S.mode==='water'?['duck','apple','log','ice','stone','anchor']:null,cur=S.mode==='water'?S.wsel:S.sel;
   if(pal)h+=pal.map(function(k){return'<button class="tpb'+(cur===k?' on':'')+'" data-k="'+k+'"><b>'+TPKIND[k].e+'</b>'+TPKIND[k].n+'</button>'}).join('')+'<i class="tpsep"></i>';
   if(S.mode!=='water')h+=[['earth','🌍','지구'],['moon','🌙','달'],['space','🚀','우주']].map(function(g){return'<button class="tpb'+(S.grav===g[0]?' on':'')+'" data-g="'+g[0]+'"><b>'+g[1]+'</b>'+g[2]+'</button>'}).join('');
   if(window.DeviceMotionEvent&&(navigator.maxTouchPoints>0||'ontouchstart' in window))h+='<button class="tpb'+(S.tilt?' on':'')+'" data-x="tilt"><b>📱</b>기울이기</button>';
-  h+='<button class="tpb" data-x="again"><b>🔄</b>'+(S.mode==='block'?'다시 쌓기':'새로 하기')+'</button>';b.innerHTML=h;
+  h+='<button class="tpb tpqz" data-x="quiz"><b>📚</b>문제</button>';h+='<button class="tpb" data-x="again"><b>🔄</b>'+(S.mode==='block'?'다시 쌓기':'새로 하기')+'</button>';b.innerHTML=h;
   [].forEach.call(b.querySelectorAll('button'),function(el){el.onclick=function(){var k=el.getAttribute('data-k'),g=el.getAttribute('data-g'),x=el.getAttribute('data-x');
     if(k){if(S.mode==='water')S.wsel=k;else S.sel=k;speak(TPKIND[k].n)}
     if(g){S.grav=g;speak({earth:'지구예요. 쿵 떨어져요!',moon:'달나라예요. 천천히 떨어져요!',space:'우주예요. 둥둥 떠다녀요!'}[g]);if(g==='space'&&S.sc.nudge)S.sc.nudge()}
-    if(x==='again'){tpMode(S,S.mode,true);return}
+    if(x==='quiz'){tpQuiz(S);return}if(x==='again'){tpMode(S,S.mode,true);return}
     if(x==='tilt'){if(S.tilt){S.tilt=false}else{var on=function(){S.tilt=true;S.g={x:0,y:1};S.gotMotion=false;tpBar(S);speak('아이패드를 이쪽저쪽 기울여 봐요!');setTimeout(function(){if(S.id===VID&&S.tilt&&!S.gotMotion){S.tilt=false;tpBar(S);speak('이 기기에서는 기울이기를 쓸 수 없어요')}},2500)};
       if(DeviceMotionEvent.requestPermission){DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted')on();else speak('동작 사용을 허용해 주세요')})['catch'](function(){});return}on();return}}
     tpBar(S)}})}
@@ -969,6 +975,66 @@ function tpSky(S,c){var g=c.createLinearGradient(0,0,0,S.H),k=S.mode==='water'?'
   g.addColorStop(0,C[0]);g.addColorStop(1,C[1]);c.fillStyle=g;c.fillRect(0,0,S.W,S.H);
   if(k!=='earth'){c.fillStyle='#fff';for(var i=0;i<40;i++){c.globalAlpha=.35+(i%5)*.12;c.fillRect((i*137.5)%S.W,(i*71.3)%(S.H*.9),2+(i%3),2+(i%3))}c.globalAlpha=1}
   if(k!=='space'&&S.mode!=='water'){c.fillStyle=C[2];c.fillRect(0,S.H-S.fl,S.W,S.fl);c.fillStyle='rgba(0,0,0,.08)';c.fillRect(0,S.H-S.fl,S.W,4)}}
+
+/* ===== 놀이 중간 깜짝 문제 ===== */
+var TPQ_EVERY=50000,TPW=[['사과','🍎'],['나비','🦋'],['우유','🥛'],['포도','🍇'],['토끼','🐰'],['오리','🦆'],['모자','👒'],['기차','🚂'],['버스','🚌'],['나무','🌳'],['가지','🍆'],['수박','🍉'],['문어','🐙'],['여우','🦊'],['딸기','🍓'],['바다','🌊']],TPNUM=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'],tpLast={},tpBag=[];
+function tpPick(a,k){var x;do{x=pick(a)}while(a.length>1&&tpLast[k]===x);tpLast[k]=x;return x}
+function tpAsk(S,html,say){var d=document.createElement('div');d.className='tpq';d.innerHTML='<button class="tpqs" aria-label="다시 듣기">🔊</button><span>'+html+'</span>';S.lay.appendChild(d);d.firstChild.onclick=function(){speak(say)};speak(say);return d}
+function tpQuiz(S){if(S.quiz)return;tpSnd('boing',.6);var m=S.mode,q=m==='jelly'?tpqBubble(S):m==='ball'?tpqBasket(S):m==='block'?tpqWord(S):tpqFloat(S);
+  if(m==='ball'||m==='block'){S.grav='earth';S.nextQ=q;tpMode(S,m,true)}else{S.quiz=q;S.lay.innerHTML='';q.setup();tpBar(S)}}
+function tpRight(S,say){if(S.quiz.over)return;S.quiz.over=1;speak(say);addStar();burst(S.st);cheer(S.st);var q=S.quiz;later(function(){if(TP===S&&S.quiz===q)tpQuizEnd(S,1)},3400)}
+function tpWrong(S,say){loseStar();speak(say)}
+function tpQuizEnd(S,ok){var q=S.quiz;S.quiz=null;S.qT=0;S.used=0;S.lay.innerHTML='';if(q&&q.end)q.end();if(S.mode==='ball'||S.mode==='block')tpMode(S,S.mode,true);else tpBar(S)}
+/* 말랑 친구: 친구를 끌어 글자 방울 터뜨리기 */
+function tpqBubble(S){var t=tpPick(['c','v','n'],'bt'),pool=t==='c'?C.slice(0,14).map(function(c){return[c[0],c[1]]}):t==='v'?V.slice(0,10).map(function(c){return[c[0],c[1]]}):SINO.slice(0,st.lv).map(function(n,i){return[String(i+1),n]}),
+    a=tpPick(pool.map(function(p){return p[0]}),'b'+t),ans=pool.filter(function(p){return p[0]===a})[0],opt=shuf([ans].concat(shuf(pool.filter(function(p){return p!==ans})).slice(0,2))),bs=[],T=0,Q={ans:ans};
+  Q.setup=function(){var r=Math.min(S.W*.075,S.H*.13);opt.forEach(function(o,i){bs.push({o:o,x:S.W*(.2+.3*i),y:S.H*.29,x0:S.W*(.2+.3*i),y0:S.H*.29,r:r,s:1,ph:i*2,c:['#ff8fb1','#ffc94d','#74c0fc'][i]})});Q.bs=bs;
+    tpAsk(S,'친구를 끌고 가서 <b class="big">'+(t==='n'?'':'“')+ans[1]+(t==='n'?'':'”')+'</b> 방울을 터뜨려요',J(ans[1],'은','는')+' 어디 있을까요? 친구를 끌고 가서 '+ans[1]+' 방울을 터뜨려 봐요!')};
+  var hit=function(b){if(Q.over||b.pop)return;b.pop=1;tpSnd('balloon',1);if(b.o===ans)tpRight(S,'딩동댕! '+J(ans[1],'이에요','예요')+'!');else tpWrong(S,'앗, 이건 '+J(b.o[1],'이에요','예요')+'. '+J(ans[1],'을','를')+' 다시 찾아 봐요.')};
+  Q.down=function(q){for(var i=0;i<bs.length;i++){var b=bs[i];if(!b.pop&&(q.x-b.x)*(q.x-b.x)+(q.y-b.y)*(q.y-b.y)<b.r*b.r){hit(b);return true}}return false};
+  Q.step=function(){T++;bs.forEach(function(b){b.x=b.x0+Math.sin(T/70+b.ph)*10;b.y=b.y0+Math.cos(T/55+b.ph)*8;if(b.pop)b.s=Math.max(0,b.s-.12)});if(Q.over)return;
+    for(var id in S.ptr){var q=S.ptr[id];if(!q.gb||q.done||q.far<25)continue;for(var i=0;i<bs.length;i++){var b=bs[i];if(b.pop)continue;var n=0;q.gb.P.forEach(function(p){if((p.x-b.x)*(p.x-b.x)+(p.y-b.y)*(p.y-b.y)<b.r*b.r*.8)n++});if(n>=3){q.done=1;hit(b);break}}}};
+  Q.draw=function(c){bs.forEach(function(b){if(b.s<=0)return;c.globalAlpha=b.pop?b.s:1;var r=b.r*(b.pop?1.5-b.s*.5:1);c.beginPath();c.arc(b.x,b.y,r,0,7);c.fillStyle=b.c;c.fill();c.lineWidth=5;c.strokeStyle='#fff';c.stroke();c.beginPath();c.arc(b.x-r*.4,b.y-r*.45,r*.16,0,7);c.fillStyle='rgba(255,255,255,.8)';c.fill();
+      c.fillStyle='#3b2d4a';c.font=Math.round(r*1.25)+'px Jua,"Apple SD Gothic Neo",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.o[0],b.x,b.y+r*.06);c.globalAlpha=1})};
+  return Q}
+/* 통통 공: 바구니에 개수만큼 담기 */
+function tpqBasket(S){var mx=st.lv,add=tpPick(['n','p'],'bk')==='p',N=tpPick(Array.from({length:mx-1},function(_,i){return i+2}),'bn'),a=add?rnd(1,N-1):0,Q={kind:'bean',N:N},cnt=0,since=0,over=false,box;
+  if(a!==Math.floor(a))a=Math.max(1,Math.floor(a));var b=N-a;
+  Q.setup=function(){var M=Matter,w=S.u*.34,h=S.u*.23,x=S.W/2,y=S.H-S.fl,t=18,o={isStatic:true,friction:.2,restitution:0};box={x:x,y:y,w:w,h:h,t:t};Q.box=box;
+    M.Composite.add(S.sc.E.world,[M.Bodies.rectangle(x-w/2-t/2,y-h/2,t,h,o),M.Bodies.rectangle(x+w/2+t/2,y-h/2,t,h,o)]);
+    if(add)tpAsk(S,'<b class="big">'+a+' + '+b+'</b> 만큼 바구니에 담아요',KCNT(a)+' 개 더하기 '+KCNT(b)+' 개는 모두 몇 개일까요? 바구니 위를 콕콕 눌러 담아 봐요!');
+    else tpAsk(S,'바구니에 <b class="big">'+N+'개</b> 담아요','바구니에 '+N+'개를 담아 봐요! 바구니 위를 콕콕 누르면 돼요.')};
+  Q.step=function(){if(Q.over)return;var held={},n=0;for(var id in S.ptr)if(S.ptr[id].b)held[S.ptr[id].b.id]=1;S.sc.items.forEach(function(i){var p=i.position;if(!held[i.id]&&Math.abs(p.x-box.x)<box.w/2&&p.y>box.y-box.h)n++});
+    if(n!==cnt){if(n>cnt)speak(n<=N?TPNUM[n]+'!':'어, '+KCNT(n-N)+' 개가 많아요. 꺼내 볼까요?');cnt=n;Q.cnt=n;since=0}else since++;
+    if(cnt===N&&since>95)tpRight(S,add?KCNT(a)+' 개 더하기 '+KCNT(b)+' 개는 '+KCNT(N)+' 개! 정답이에요!':KCNT(N)+' 개! 딱 맞게 담았어요!')};
+  Q.draw=function(c){var L=box.x-box.w/2-box.t,W=box.w+box.t*2,T=box.y-box.h;c.fillStyle='rgba(201,139,85,.38)';c.fillRect(L,T,W,box.h);c.strokeStyle='rgba(141,90,59,.5)';c.lineWidth=3;for(var i=1;i<4;i++){c.beginPath();c.moveTo(L,T+box.h*i/4);c.lineTo(L+W,T+box.h*i/4);c.stroke()}
+    c.fillStyle='#a8703f';c.fillRect(L,T,box.t,box.h);c.fillRect(L+W-box.t,T,box.t,box.h);c.fillStyle='#c98b55';c.fillRect(L-8,T-10,box.t+12,16);c.fillRect(L+W-box.t-4,T-10,box.t+12,16);
+    c.fillStyle='#fff';c.beginPath();c.arc(L+W+48,T+box.h/2,34,0,7);c.fill();c.fillStyle=cnt===N?'#12805e':cnt>N?'#e03131':'#4a3a5a';c.font='40px Jua,"Apple SD Gothic Neo",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(cnt,L+W+48,T+box.h/2+2)};
+  return Q}
+/* 와르르 블록: 글자 블록으로 낱말 만들기 */
+function tpqWord(S){var w=tpPick(TPW,'w'),sy=w[0].split(''),Q={word:w[0]},slots=[],z;
+  Q.setup=function(){z=Math.min(S.W*.125,S.H*.23);var y=S.H-S.fl-z*.35,x0=S.W*.36;Matter.Composite.add(S.sc.E.world,Matter.Bodies.rectangle(x0+z*.575,S.H-S.fl-z*.175,z*2.5,z*.35,{isStatic:true,friction:.8}));
+    sy.forEach(function(s,i){slots.push({s:s,x:x0+i*z*1.15,y:y-z*.46})});Q.slots=slots;
+    var other=pick(shuf(TPW).filter(function(o){return sy.indexOf(o[0][0])<0}))[0][0],L=shuf(sy.concat([other])),px=[.09,.7,.88],C2=['#ffa8a8','#a5d8ff','#b2f2bb'];
+    L.forEach(function(s,i){var b=S.sc.add('wood',S.W*px[i],S.H*.3+i*20,{w:z*.92,h:z*.92,col:C2[i],tx:s});b.R=z*.46});
+    tpAsk(S,'<span class="emo">'+w[1]+'</span> 글자 블록을 올려 <b class="big">'+w[0]+'</b>',J(w[0],'을','를')+' 만들어 봐요! 글자 블록을 끌어서 빈칸에 올려요.')};
+  Q.step=function(){if(Q.over)return;var held={};for(var id in S.ptr)if(S.ptr[id].b)held[S.ptr[id].b.id]=1;
+    S.sc.items.forEach(function(b){if(b.fix)return;if(held[b.id]){b.tried=0;return}var p=b.position;slots.forEach(function(sl){if(sl.b||b.fix||Math.abs(p.x-sl.x)>z*.42||p.y<sl.y-z*.55||p.y>sl.y+z*.4)return;
+        if(b.o.tx===sl.s){sl.b=b;b.fix=1;Matter.Body.setPosition(b,{x:sl.x,y:sl.y});Matter.Body.setAngle(b,0);Matter.Body.setVelocity(b,{x:0,y:0});Matter.Body.setAngularVelocity(b,0);Matter.Body.setStatic(b,true);tpSnd('wood',.8);
+          if(slots.every(function(s){return s.b}))tpRight(S,w[0]+'! '+J(w[0],'을','를')+' 만들었어요!');else speak(sl.s+'!')}
+        else if(!b.tried){b.tried=1;var right=p.x>S.W*.45?1:-1;Matter.Body.setPosition(b,{x:p.x,y:sl.y-z*.8});Matter.Body.setVelocity(b,{x:right*9,y:-11});tpSnd('boing',.7);tpWrong(S,'앗, 여기는 '+sl.s+' 자리예요.')}})})};
+  Q.draw=function(c){var y=S.H-S.fl;c.fillStyle='#8d5a3b';c.fillRect(slots[0].x-z*.675,y-z*.35,z*2.5,z*.35);slots.forEach(function(s){if(s.b)return;c.setLineDash&&c.setLineDash([12,9]);c.lineWidth=4;c.strokeStyle='#9b6bf2';c.strokeRect(s.x-z*.44,s.y-z*.44,z*.88,z*.88);c.setLineDash&&c.setLineDash([]);c.fillStyle='rgba(155,107,242,.3)';c.font=Math.round(z*.6)+'px Jua,"Apple SD Gothic Neo",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(s.s,s.x,s.y+z*.04)})};
+  return Q}
+/* 물놀이: 뜰까, 가라앉을까 예상하기 */
+function tpqFloat(S){if(!tpBag.length)tpBag=shuf(['duck','apple','log','ice','stone','anchor','melon','key','spoon','bball']);var k=tpBag.shift(),K=TPKIND[k],fl=K.d<.001,Q={k:k,floats:fl},b=null,box;
+  Q.setup=function(){S.sc.items.slice().forEach(function(i){if(Math.abs(i.position.x-S.W/2)<S.u*.16||S.sc.items.length>10)S.sc.del(i)});b=S.sc.add(k,S.W/2,S.H*.27);Matter.Body.setStatic(b,true);Q.b=b;
+    tpAsk(S,'<b class="big">'+K.n+'</b>, 물에 넣으면 어떻게 될까?',J(K.n,'은','는')+' 물에 뜰까요, 가라앉을까요?');
+    box=document.createElement('div');box.className='tpans';box.innerHTML='<button class="tpa up"><b>⬆️</b>둥둥 떠요</button><button class="tpa dn"><b>⬇️</b>가라앉아요</button>';S.lay.appendChild(box);
+    [].forEach.call(box.children,function(el,i){el.onclick=function(){if(Q.said)return;Q.said=1;var ok=(i===0)===fl;el.classList.add('on');box.classList.add('done');speak('넣어 볼게요. 하나, 둘, 퐁당!');
+      later(function(){if(TP!==S||S.quiz!==Q)return;Matter.Body.setStatic(b,false);Matter.Body.setVelocity(b,{x:0,y:1});later(function(){if(TP!==S||S.quiz!==Q)return;if(ok)tpRight(S,'맞았어요! '+K.w+'!');else{Q.over=1;tpWrong(S,'앗, '+K.w+'. 다음에 또 맞혀 봐요!');later(function(){if(TP===S&&S.quiz===Q)tpQuizEnd(S,0)},4200)}},2600)},1500)}})};
+  Q.down=function(q){return !Q.said&&Math.abs(q.x-S.W/2)<b.R*1.3&&Math.abs(q.y-S.H*.27)<b.R*1.3};
+  Q.end=function(){if(b&&b.isStatic)S.sc.del(b)};
+  return Q}
 
 /* ===== 말랑 친구: 질점-용수철(훅의 법칙) ===== */
 function tpTex(kind,cb){var img=new Image();img.onload=function(){var c=document.createElement('canvas'),x=c.getContext('2d'),N=300,sx=0,sy=0,sw=img.naturalWidth,sh=img.naturalHeight;
@@ -1034,7 +1100,7 @@ function tpJelly(S){S.fl=26;var B=[],kinds=[st.th==='dino'?DINOS[5]:'me',1,DINOS
 
 /* ===== 공·블록·물: 강체 물리(Matter.js) ===== */
 function tpRigid(S,mode){var M=Matter,E=M.Engine.create({positionIterations:10,velocityIterations:8,constraintIterations:4}),W=S.W,H=S.H,sc={},items=[],spr={},hit={},drops=[],cols=[],nc=0,lvl=H*.48,sling=null,shot=null,shots=[],goal=null,won=false,said={};
-  S.eng=E;S.fl=mode==='water'?0:26;sc.items=items;sc.E=E;
+  S.eng=E;S.fl=mode==='water'?0:26;sc.items=items;sc.E=E;sc.add=function(k,x,y,o){return add(k,x,y,o)};sc.del=function(b){del(b)};sc.lvl=lvl;
   var wall=function(x,y,w,h){return M.Bodies.rectangle(x,y,w,h,{isStatic:true,friction:.6,restitution:0,label:'wall'})},T=300;
   M.Composite.add(E.world,[wall(W/2,H-S.fl+T/2,W+T*2,T),wall(W/2,-T/2-(mode==='water'?0:0),W+T*2,T),wall(-T/2,H/2,T,H*2+T),wall(W+T/2,H/2,T,H*2+T)]);
   var add=function(kind,x,y,o){var K=TPKIND[kind],r=K.r*S.u,op={density:K.d,restitution:K.b,friction:K.f,frictionStatic:K.f*1.4,frictionAir:0},b;
@@ -1044,9 +1110,9 @@ function tpRigid(S,mode){var M=Matter,E=M.Engine.create({positionIterations:10,v
   var del=function(b){M.Composite.remove(E.world,b);var i=items.indexOf(b);if(i>=0)items.splice(i,1);for(var id in S.ptr)if(S.ptr[id].b===b)drop(S.ptr[id])};
   var drop=function(q){if(q.con){M.Composite.remove(E.world,q.con);q.con=null}q.b=null};
   var at=function(p){var f=M.Query.point(items,p);if(f.length)return f[f.length-1];var best=null,bd=34*34;items.forEach(function(b){var d=(b.position.x-p.x)*(b.position.x-p.x)+(b.position.y-p.y)*(b.position.y-p.y)-b.R*b.R;if(d<bd){bd=d;best=b}});return best};
-  if(mode==='ball'){add('beach',W*.3,H*.3);add('bouncy',W*.5,H*.2);add('bowl',W*.72,H*.4);add('balloon',W*.85,H*.6);add('wood',W*.15,H*.5)}
+  if(mode==='ball'&&!S.quiz){add('beach',W*.3,H*.3);add('bouncy',W*.5,H*.2);add('bowl',W*.72,H*.4);add('balloon',W*.85,H*.6);add('wood',W*.15,H*.5)}
   if(mode==='water'){nc=Math.ceil(W/12)+1;for(var i=0;i<nc;i++)cols.push({h:0,v:0});add('duck',W*.3,H*.2);add('apple',W*.55,H*.12);add('stone',W*.78,H*.1)}
-  if(mode==='block'){sling={x:W*.17,y:H*.6};var u=Math.min(W*.07,H*.115),bx=W*.68,y=H-S.fl,C=['#ff8787','#ffd43b','#69db7c','#74c0fc','#b197fc','#ffa94d'],n=0;
+  if(mode==='block'&&!S.quiz){sling={x:W*.17,y:H*.6};var u=Math.min(W*.07,H*.115),bx=W*.68,y=H-S.fl,C=['#ff8787','#ffd43b','#69db7c','#74c0fc','#b197fc','#ffa94d'],n=0;
     [-1.9,0,1.9].forEach(function(x){add('wood',bx+x*u,y-u*.7,{w:u*.75,h:u*1.4,col:C[n++%6]})});y-=u*1.4;add('wood',bx-u*1.02,y-u*.22,{w:u*2,h:u*.44,col:C[n++%6]});add('wood',bx+u*1.02,y-u*.22,{w:u*2,h:u*.44,col:C[n++%6]});y-=u*.44;
     [-1.1,1.1].forEach(function(x){add('wood',bx+x*u,y-u*.6,{w:u*.75,h:u*1.2,col:C[n++%6]})});y-=u*1.2;add('wood',bx,y-u*.22,{w:u*3.1,h:u*.44,col:C[n++%6]});y-=u*.44;
     [-.55,.55].forEach(function(x){add('wood',bx+x*u,y-u*.45,{w:u*.9,h:u*.9,col:C[n++%6]})});y-=u*.9;goal=add('wood',bx,y-u*.45,{w:u*.9,h:u*.9,col:'#fff3bf',em:'⭐'});goal.y0=goal.position.y;sc.goal=goal}
@@ -1073,7 +1139,7 @@ function tpRigid(S,mode){var M=Matter,E=M.Engine.create({positionIterations:10,v
       for(i=drops.length-1;i>=0;i--){var d=drops[i];d.vy+=.278*g.y;d.x+=d.vx;d.y+=d.vy;if(d.y>lvl+6&&d.vy>0)drops.splice(i,1)}}
     if(goal&&!won&&goal.position.y>goal.y0+goal.o.h*1.6){won=true;speak('와르르! 별을 떨어뜨렸어요!');burst(S.st);if(!S.star){S.star=true;addStar()}}};
   sc.down=function(q){if(sling&&shot===null&&Math.abs(q.x-sling.x)<80&&Math.abs(q.y-sling.y)<80){q.sl=1;shot={x:q.x,y:q.y};return}
-    var b=at(q);if(b){q.b=b;q.con=M.Constraint.create({pointA:{x:q.x,y:q.y},bodyB:b,pointB:{x:M.Common.clamp(q.x-b.position.x,-b.R,b.R),y:M.Common.clamp(q.y-b.position.y,-b.R,b.R)},length:0,stiffness:.14,damping:.12});M.Composite.add(E.world,q.con)}};
+    var b=at(q);if(b){q.b=b;q.con=M.Constraint.create({pointA:{x:q.x,y:q.y},bodyB:b,pointB:{x:M.Common.clamp(q.x-b.position.x,-b.R,b.R),y:M.Common.clamp(q.y-b.position.y,-b.R,b.R)},length:0,stiffness:.14,damping:.12});M.Composite.add(E.world,q.con);if(b.o&&b.o.tx)speak(b.o.tx)}};
   sc.move=function(q){if(q.con){q.con.pointA.x=q.x;q.con.pointA.y=q.y}
     if(q.sl&&shot){var dx=q.x-sling.x,dy=q.y-sling.y,d=Math.sqrt(dx*dx+dy*dy),m=Math.min(150,W*.15);if(d>m){dx*=m/d;dy*=m/d}shot.x=sling.x+dx;shot.y=Math.min(H-S.fl-20,sling.y+dy)}
     if(mode==='water'&&!q.con&&q.y>lvl-20){var c=cols[Math.round(q.x/12)];if(c)c.v+=Math.max(-3,Math.min(3,(q.y-q.py)*.25+Math.abs(q.x-q.px)*.12))}};
@@ -1082,7 +1148,7 @@ function tpRigid(S,mode){var M=Matter,E=M.Engine.create({positionIterations:10,v
       var b=add('bowl',shot.x,shot.y),k=30/Math.min(150,W*.15);M.Body.setDensity(b,.003);b.dino=1;M.Body.setVelocity(b,{x:px*k,y:py*k});M.Body.setAngularVelocity(b,.1);tpSnd('boing',.8);shots.push(b);if(shots.length>3)del(shots.shift());shot='wait';later(function(){shot=null},900);return}
     var b2=q.b;drop(q);if(!q.tap)return;
     if(b2){/* 같은 힘으로 쳐도 무거우면 덜 움직임: Δv = J/m */var J=30*S.u*S.u/810000,a=(b2.position.x-q.x)/b2.R;M.Body.setVelocity(b2,{x:b2.velocity.x+Math.max(-14,Math.min(14,a*J*.6/b2.mass)),y:b2.velocity.y-Math.min(17,J/b2.mass)});M.Body.setAngularVelocity(b2,b2.angularVelocity+a*.08);tpSnd('boing',.4);return}
-    if(mode==='block')return;var kind=mode==='water'?S.wsel:S.sel,K=TPKIND[kind],r=K.r*S.u*1.3,y=Math.max(r,Math.min(H-S.fl-r,q.y));if(mode==='water'&&y>lvl-r)y=Math.max(r,lvl-r*2.5);
+    if(mode==='block')return;var kind=S.quiz&&S.quiz.kind||(mode==='water'?S.wsel:S.sel),K=TPKIND[kind],r=K.r*S.u*1.3,y=Math.max(r,Math.min(H-S.fl-r,q.y));if(mode==='water'&&y>lvl-r)y=Math.max(r,lvl-r*2.5);
     if(items.length>=24)del(items[0]);var nb=add(kind,Math.max(r,Math.min(W-r,q.x)),y);nb.fresh=1;if(S.grav==='space')M.Body.setVelocity(nb,{x:bkRand(-2,2),y:bkRand(-2,2)});tpSnd('beach',.25)};
   sc.nudge=function(){items.forEach(function(b){M.Body.setVelocity(b,{x:b.velocity.x+bkRand(-1.2,1.2),y:b.velocity.y-bkRand(.6,2)});M.Body.setAngularVelocity(b,bkRand(-.02,.02))})};
   var emo=function(e,r){var k=e+Math.round(r);if(!spr[k]){var c=document.createElement('canvas'),z=Math.ceil(r*2.5*S.dpr);c.width=c.height=z;var x=c.getContext('2d');x.font=Math.round(r*2.05*S.dpr)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,z/2,z/2+r*.08*S.dpr);spr[k]=c}return spr[k]};
@@ -1090,7 +1156,7 @@ function tpRigid(S,mode){var M=Matter,E=M.Engine.create({positionIterations:10,v
   var body=function(c,b){var r=b.R,i;c.save();c.translate(b.position.x,b.position.y);c.rotate(b.angle);
     if(b.dino){c.fillStyle='#fff';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.lineWidth=4;c.strokeStyle='#ff922b';c.stroke();if(dimg){var s=r*1.75/Math.max(dimg.width,dimg.height);c.drawImage(dimg,-dimg.width*s/2,-dimg.height*s/2,dimg.width*s,dimg.height*s)}}
     else if(b.K.em){var im=emo(b.K.em,r),z=r*2.5;c.drawImage(im,-z/2,-z/2,z,z)}
-    else if(b.o){rr(c,-b.o.w/2,-b.o.h/2,b.o.w,b.o.h,6);c.fillStyle=b.col;c.fill();c.lineWidth=3;c.strokeStyle='rgba(60,30,60,.28)';c.stroke();if(b.o.em){im=emo(b.o.em,b.o.h*.36);z=b.o.h*.9;c.drawImage(im,-z/2,-z/2,z,z)}}
+    else if(b.o){rr(c,-b.o.w/2,-b.o.h/2,b.o.w,b.o.h,6);c.fillStyle=b.col;c.fill();c.lineWidth=3;c.strokeStyle='rgba(60,30,60,.28)';c.stroke();if(b.o.em){im=emo(b.o.em,b.o.h*.36);z=b.o.h*.9;c.drawImage(im,-z/2,-z/2,z,z)}if(b.o.tx){c.fillStyle='#3b2d4a';c.font=Math.round(b.o.h*.66)+'px Jua,"Apple SD Gothic Neo",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.o.tx,0,b.o.h*.04)}}
     else if(b.K.box){var ic=b.k==='ice',w=r*(ic?1.7:2.4),h=r*(ic?1.7:1.2);rr(c,-w/2,-h/2,w,h,ic?10:8);c.fillStyle=ic?'rgba(214,242,255,.85)':'#c98b55';c.fill();c.lineWidth=3;c.strokeStyle=ic?'#8fd0f0':'#8d5a3b';c.stroke();
       c.beginPath();if(ic){c.moveTo(-w*.3,-h*.05);c.lineTo(-w*.05,-h*.3);c.moveTo(-w*.3,h*.2);c.lineTo(w*.15,-h*.28);c.strokeStyle='#fff'}else{c.moveTo(-w*.4,-h*.15);c.lineTo(w*.4,-h*.15);c.moveTo(-w*.4,h*.18);c.lineTo(w*.25,h*.18)}c.stroke()}
     else if(b.k==='beach'){var CC=['#ff6b6b','#fff','#4dabf7','#fff','#ffd43b','#fff'];for(i=0;i<6;i++){c.beginPath();c.moveTo(0,0);c.arc(0,0,r,i*Math.PI/3,(i+1)*Math.PI/3);c.closePath();c.fillStyle=CC[i];c.fill()}c.beginPath();c.arc(0,0,r*.16,0,7);c.fillStyle='#fff';c.fill();c.beginPath();c.arc(0,0,r,0,7);c.lineWidth=2;c.strokeStyle='rgba(0,0,0,.18)';c.stroke()}
@@ -1263,6 +1329,13 @@ main{max-width:1140px;padding-bottom:70px}
 .tpb{border:0;border-radius:16px;background:#fff;color:#4a3a5a;box-shadow:0 4px 0 #e5d4e8;font:inherit;font-size:14px;padding:5px 10px;min-width:62px;display:flex;flex-direction:column;align-items:center}
 .tpb b{font-size:28px;line-height:1.15;font-weight:400}.tpb.on{background:#ffe066;box-shadow:0 4px 0 #e0b400}
 .tpsep{width:3px;height:44px;border-radius:3px;background:rgba(155,107,242,.3)}
+.tpq{position:absolute;left:50%;top:10px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:999px;padding:6px 22px 6px 8px;box-shadow:0 4px 0 rgba(90,60,120,.18);font-size:clamp(16px,2.2vw,22px);color:#4a3a5a;white-space:nowrap;pointer-events:auto;max-width:96%}
+.tpq .big{font-size:1.5em;color:#d6336c;font-weight:400}.tpq .emo{font-size:1.7em;vertical-align:middle}
+.tpqs{border:0;border-radius:50%;width:48px;height:48px;font-size:24px;background:#ffe066;flex:none}
+.tpans{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:22px;z-index:4}
+.tpa{pointer-events:auto;border:0;border-radius:22px;background:#fff;color:#4a3a5a;font:inherit;font-size:clamp(20px,2.6vw,26px);padding:14px 26px;box-shadow:0 6px 0 rgba(20,60,110,.35)}
+.tpa b{font-weight:400;margin-right:8px}.tpans.done .tpa{opacity:.35}.tpans.done .tpa.on{opacity:1;background:#ffe066}
+.tpqz{background:#e5dbff;box-shadow:0 4px 0 #b197fc}
 </style>
 </body>
 </html>
