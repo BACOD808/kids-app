@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex,nofollow,noimageindex">
-<meta name="app-ver" content="20261223154551">
+<meta name="app-ver" content="20261223154913">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -750,30 +750,67 @@ var bookRead0=bookRead;bookRead=function(b,pg){bookRead0(b,pg);try{bkDecorate(b,
 var bookCover0=bookCover;bookCover=function(b){bkLast={id:'',pg:-1};bookCover0(b);try{var co=app.querySelector('.cover-object');if(co){co.classList.add('bkcover-in');co.insertAdjacentHTML('beforeend',bkFxLayer(b.atlas))}
   ['openStory','coverRestart'].forEach(function(id){var bt=$(id);if(!bt)return;var f=bt.onclick;bt.onclick=function(){if(co){co.classList.remove('bkcover-in');co.classList.add('bkcover-open');bkSwish()}setTimeout(f,520)}})}catch(e){}};
 
-/* ---------- 동화책 그림 터치 반응 ---------- */
-function bkTone(big){try{if(!st.snd)return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;bkAC=bkAC||new AC();if(bkAC.state==='suspended')bkAC.resume();
-  var c=bkAC,t0=c.currentTime,P=[523,587,659,784,880,1047,1175,1319],notes=big?[0,2,4,5,7]:[Math.floor(Math.random()*6)];
-  notes.forEach(function(n,k){var f=big?P[n]:P[n],o=c.createOscillator(),g=c.createGain(),t=t0+k*.07;o.type='sine';o.frequency.setValueAtTime(f,t);if(!big)o.frequency.exponentialRampToValueAtTime(f*1.5,t+.08);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+(big?.35:.22));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
 function bkSpawn(layer,x,y,em,dist,size,dur){var s=document.createElement('span');s.className='bktap';s.textContent=em;s.style.left=x+'px';s.style.top=y+'px';s.style.fontSize=size+'px';layer.appendChild(s);
   var a=Math.random()*Math.PI*2,dx=Math.cos(a)*dist,dy=Math.sin(a)*dist-dist*.35,r=(Math.random()*120-60);
   if(s.animate){s.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) translate('+dx*.6+'px,'+dy*.6+'px) scale(1.25) rotate('+r*.5+'deg)',opacity:1,offset:.35},{transform:'translate(-50%,-50%) translate('+dx+'px,'+(dy+30)+'px) scale(.8) rotate('+r+'deg)',opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'})}
   setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},dur+50)}
-function bkRipple(layer,x,y){var r=document.createElement('i');r.className='bkring';r.style.left=x+'px';r.style.top=y+'px';layer.appendChild(r);setTimeout(function(){if(r.parentNode)r.parentNode.removeChild(r)},700)}
-function bkTouchable(host,atlas){if(!host||host._bkt)return;host._bkt=1;var fx=BKFX[atlas]||BKFX.garden,taps=0,down=false,lastT=0;
+/* ---------- 동화책 그림 터치 반응: 간지럼·말랑 움직임 ---------- */
+var BK_TALK=['히히, 간지러워!','까르르!','앗, 깜짝이야!','헤헤, 또 해 줘!','간질간질~','우와, 기분 좋아!','히히히!','거기 간지러워요!'];
+function bkGiggle(){try{if(!st.snd)return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;bkAC=bkAC||new AC();if(bkAC.state==='suspended')bkAC.resume();
+  var c=bkAC,t0=c.currentTime,base=bkRand(620,760),n=3+Math.floor(Math.random()*2);
+  for(var k=0;k<n;k++){var t=t0+k*.11,o=c.createOscillator(),g=c.createGain(),v=c.createOscillator(),vg=c.createGain(),f=base*(1+k*.06);
+    o.type='triangle';o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f*.85,t+.09);
+    v.frequency.value=28;vg.gain.value=f*.04;v.connect(vg);vg.connect(o.frequency);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.1);
+    o.connect(g);g.connect(c.destination);o.start(t);v.start(t);o.stop(t+.12);v.stop(t+.12)}}catch(e){}}
+function bkSay(layer,x,y,big){var s=document.createElement('span');s.className='bktalk';s.textContent=big?'꺄르르르! 너무 간지러워!':BK_TALK[Math.floor(Math.random()*BK_TALK.length)];
+  var w=layer.clientWidth;s.style.left=Math.max(70,Math.min(w-70,x))+'px';s.style.top=Math.max(40,y-40)+'px';layer.appendChild(s);
+  setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},1500);
+  try{if(window.speechSynthesis&&!speechSynthesis.speaking&&st.snd){var u=new SpeechSynthesisUtterance(s.textContent.replace(/[~!]/g,'!'));u.lang='ko-KR';u.rate=1.05;u.pitch=1.35;if(koVoice)u.voice=koVoice;speechSynthesis.speak(u)}}catch(e){}}
+/* 누른 자리를 말랑하게 흔드는 캔버스 효과 */
+function bkWobbleSetup(host,atlas,panel){var pp=host.querySelector('.picture-panel');if(!pp)return null;
+  var st0={pp:pp,ready:false,cv:null,ctx:null,src:null,w:0,h:0,anims:[],raf:0};
+  var img=new Image();img.onload=function(){st0.img=img;st0.ready=true};img.src=IM['book_'+atlas];
+  st0.col=panel%3;st0.row=panel<3?0:1;return st0}
+function bkWobbleStart(W,x,y,big){if(!W||!W.ready)return;var pp=W.pp,w=pp.clientWidth,h=pp.clientHeight;if(!w||!h)return;
+  var dpr=Math.min(1.5,window.devicePixelRatio||1),cw=Math.round(w*dpr),ch=Math.round(h*dpr);
+  if(!W.cv||W.cw!==cw||W.ch!==ch){if(W.cv&&W.cv.parentNode)W.cv.parentNode.removeChild(W.cv);
+    var cv=document.createElement('canvas');cv.className='bkwob';cv.width=cw;cv.height=ch;pp.appendChild(cv);var ctx=cv.getContext('2d');
+    var sw=W.img.naturalWidth/3,sh=W.img.naturalHeight/2;ctx.drawImage(W.img,W.col*sw,W.row*sh,sw,sh,0,0,cw,ch);
+    W.cv=cv;W.ctx=ctx;W.cw=cw;W.ch=ch;W.src=ctx.getImageData(0,0,cw,ch)}
+  W.cv.style.opacity='1';
+  var rect=pp.getBoundingClientRect(),sx=cw/rect.width,sy=ch/rect.height;
+  W.anims.push({x:x*sx,y:y*sy,R:Math.min(cw,ch)*(big?.32:.22),t0:Date.now(),big:big});if(W.anims.length>3)W.anims.shift();
+  if(!W.raf)W.raf=requestAnimationFrame(function(){bkWobbleFrame(W)})}
+function bkWobbleFrame(W){W.raf=0;var now=Date.now(),src=W.src.data,cw=W.cw,ch=W.ch,ctx=W.ctx,live=[];
+  for(var a=0;a<W.anims.length;a++)if(now-W.anims[a].t0<(W.anims[a].big?1300:900))live.push(W.anims[a]);
+  var dirty=W.dirty||[];W.dirty=[];
+  for(var d=0;d<dirty.length;d++){var q=dirty[d];ctx.putImageData(W.src,0,0,q[0],q[1],q[2],q[3])}
+  W.anims=live;
+  if(!live.length){W.cv.style.opacity='0';return}
+  for(var i=0;i<live.length;i++){var A=live[i],t=(now-A.t0)/1000,R=A.R,amp=Math.exp(-t*(A.big?3:4.5));
+    var x0=Math.max(0,Math.floor(A.x-R)),y0=Math.max(0,Math.floor(A.y-R)),x1=Math.min(cw,Math.ceil(A.x+R)),y1=Math.min(ch,Math.ceil(A.y+R)),bw=x1-x0,bh=y1-y0;if(bw<=0||bh<=0)continue;
+    var out=ctx.createImageData(bw,bh),od=out.data,R2=R*R;
+    var shake=Math.sin(t*2*Math.PI*(A.big?11:9))*amp,squash=Math.sin(t*2*Math.PI*6)*amp,hop=Math.abs(Math.sin(t*2*Math.PI*4.5))*amp;
+    for(var yy=0;yy<bh;yy++){var py=y0+yy,dy=py-A.y;for(var xx=0;xx<bw;xx++){var px=x0+xx,dx=px-A.x,r2=dx*dx+dy*dy,oi=(yy*bw+xx)*4,sxp=px,syp=py;
+        if(r2<R2){var f=1-r2/R2;f=f*f;var sc=1-.14*squash*f;sxp=A.x+dx*sc-R*.09*shake*f;syp=A.y+dy*(2-sc)+R*.07*hop*f}
+        var ix=sxp|0,iy=syp|0;if(ix<0)ix=0;else if(ix>=cw)ix=cw-1;if(iy<0)iy=0;else if(iy>=ch)iy=ch-1;var si=(iy*cw+ix)*4;
+        od[oi]=src[si];od[oi+1]=src[si+1];od[oi+2]=src[si+2];od[oi+3]=255}}
+    ctx.putImageData(out,x0,y0);W.dirty.push([x0,y0,bw,bh])}
+  W.raf=requestAnimationFrame(function(){bkWobbleFrame(W)})}
+function bkTouchable(host,atlas,panel){if(!host||host._bkt)return;host._bkt=1;var fx=BKFX[atlas]||BKFX.garden,taps=0;
   var layer=host.querySelector('.bkfx');if(!layer){host.insertAdjacentHTML('beforeend','<div class="bkfx" aria-hidden="true"></div>');layer=host.querySelector('.bkfx')}
-  var pos=function(e){var b=host.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
-  host.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('button'))return;down=true;var p=pos(e);taps++;var big=taps%7===0;
-    bkRipple(layer,p.x,p.y);var n=big?16:6;for(var i=0;i<n;i++)bkSpawn(layer,p.x,p.y,big&&i%4===0?'🌈':fx.e[i%fx.e.length],big?bkRand(80,170):bkRand(40,95),big?bkRand(26,44):bkRand(20,32),big?1300:900);
-    if(big)bkSpawn(layer,p.x,p.y,'💖',10,64,1400);
-    bkTone(big);
-    if(host.animate)host.animate([{transform:'scale(1)'},{transform:'scale(.975)'},{transform:'scale(1.01)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'})});
-  host.addEventListener('pointermove',function(e){if(!down)return;var now=Date.now();if(now-lastT<70)return;lastT=now;var p=pos(e);bkSpawn(layer,p.x,p.y,Math.random()<.5?'✨':fx.e[Math.floor(Math.random()*fx.e.length)],bkRand(10,30),bkRand(14,22),700)});
-  var up=function(){down=false};host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);host.addEventListener('pointerleave',up);
+  var W=(panel!=null)?bkWobbleSetup(host,atlas,panel):null;
+  host.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('button'))return;var b=host.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;taps++;var big=taps%6===0;
+    var pp=W&&W.pp,pr=pp?pp.getBoundingClientRect():null;
+    if(W&&pr)bkWobbleStart(W,e.clientX-pr.left,e.clientY-pr.top,big);
+    else if(host.animate)host.animate([{transform:'rotate(0)'},{transform:'rotate(-1.5deg) scale(1.02)'},{transform:'rotate(1.5deg)'},{transform:'rotate(-.8deg)'},{transform:'rotate(0)'}],{duration:500,easing:'ease-out'});
+    bkGiggle();bkSay(layer,x,y,big);
+    for(var i=0;i<(big?6:2);i++)bkSpawn(layer,x,y,i%2?'💕':(big?'✨':fx.e[0]),bkRand(30,big?110:60),bkRand(16,24),900)});
   host.style.touchAction='manipulation';host.classList.add('bktouch')}
-var bkDecorate0=bkDecorate;bkDecorate=function(b,pg){bkDecorate0(b,pg);try{var ill=app.querySelector('.picturebook-illustration'),p=b.pages[pg]||{};bkTouchable(ill,p.atlas||b.atlas);
-  if(ill&&!st.bkTouchHint){st.bkTouchHint=1;save();ill.insertAdjacentHTML('beforeend','<span class="bkhint">👆 그림을 콕 눌러 봐요!</span>')}}catch(e){}};
-var bookCover1=bookCover;bookCover=function(b){bookCover1(b);try{bkTouchable(app.querySelector('.cover-object'),b.atlas)}catch(e){}};
+var bkDecorate0=bkDecorate;bkDecorate=function(b,pg){bkDecorate0(b,pg);try{var ill=app.querySelector('.picturebook-illustration'),p=b.pages[pg]||{};bkTouchable(ill,p.atlas||b.atlas,p.panel);
+  if(ill&&(st.bkTouchHint||0)<2){st.bkTouchHint=2;save();ill.insertAdjacentHTML('beforeend','<span class="bkhint">👆 친구들을 콕콕 눌러 간지럽혀 봐요!</span>')}}catch(e){}};
+var bookCover1=bookCover;bookCover=function(b){bookCover1(b);try{bkTouchable(app.querySelector('.cover-object'),b.atlas,b.cover)}catch(e){}};
 
 var R={storyPuzzle:storyPuzzleMenu,play:playTogether,storyWords:storyWritingMenu,family:familyMenu,words:wordExplore,seq:sequenceQuiz,bk:bookShelf,pr:function pr(){return pzStart(rotPuzzle);},ps:function ps(){return pzStart(shadowPuzzle);},pmm:function pmm(){return pzStart(memPuzzle);},han:function han(){return menu('han');},num:function num(){return menu('num');},cc:function cc(){return cards(CC(),'c');},vc:function vc(){return cards(VC(),'v');},nc:function nc(){return cards(NC().slice(0,st.lv),'n');},wq,fq,cq,mq,aq,sq,th:traceMenu,tc:function tc(){return trace(TRC,'h');},tv:function tv(){return trace(TRV,'h');},ts:function ts(){return trace(TRS,'h');},tw:function tw(){return wordTrace(0);},ta:function ta(){return enTrace(false);},tl:function tl(){return enTrace(true);},tn:function tn(){return trace(NUMS(),'n');},pz:function pz(){return menu('pz');},parent:parentGate,adv:advMap,ph:function ph(){return puzzle('h');},pn:function pn(){return puzzle('n');},pd:function pd(){return pzStart(function(){return puzzle('d');});}};app.addEventListener('click',function(e){var g=e.target.closest('[data-go]');if(g&&R[g.dataset.go]){R[g.dataset.go]();return;}var t=e.target.closest('[data-th]');if(t){st.th=t.dataset.th;save();applyTh();home();speak(st.th==='dino'?'공룡 친구랑 놀자!':'류빈이랑 같이 놀자!');return;}var pq=e.target.closest('[data-pzn]');if(pq){st.pzn=+pq.dataset.pzn;save();menu('pz');speak(KCNT(st.pzn)+' 조각 퍼즐이에요');return;}var pw2=e.target.closest('[data-pzw]');if(pw2){st.pzw=pw2.dataset.pzw==='1';save();menu('pz');speak(st.pzw?'퍼즐을 다 맞추면 따라 쓰기를 해요':'따라 쓰기 없이 퍼즐만 해요');return;}var tl=e.target.closest('[data-tlv]');if(tl){st.tlv=+tl.dataset.tlv;save();traceMenu();speak('쓰기 정교함, '+TLV[st.tlv].n);return;}var l=e.target.closest('[data-lv]');if(l){st.lv=+l.dataset.lv;save();home();speak(st.lv===5?'쉬움, 일부터 오까지':'보통, 일부터 십까지');}});document.getElementById('homeBtn').onclick=function(){try{speechSynthesis.cancel();}catch(e){}home();};starBox.onclick=function(){return speak("\uBCC4 ".concat(st.stars,"\uAC1C, \uD558\uD2B8 ").concat(st.hearts,"\uAC1C, \uC120\uBB3C ").concat(st.gifts,"\uAC1C\uB97C \uBAA8\uC558\uC5B4\uC694. \uBCC4 \uC11C\uB978 \uAC1C\uB97C \uBAA8\uC73C\uBA74 \uD558\uD2B8\uAC00 \uD558\uB098 \uC0DD\uACA8\uC694"));};$('hbox').onclick=starBox.onclick;$('gbox').onclick=starBox.onclick;showRew();var sndBtn=document.getElementById('sndBtn');var sndUI=function sndUI(){sndBtn.classList.toggle('off',!st.snd);document.getElementById('sndTx').textContent=st.snd?'소리 켬':'소리 끔';document.getElementById('sndX').style.display=st.snd?'none':'';};sndBtn.onclick=function(){if(storyStop)storyStop();st.snd=!st.snd;save();sndUI();if(st.snd)speak('소리를 켰어요');else{try{speechSynthesis.cancel();}catch(e){}}};sndUI();home();})();
 </script>
@@ -892,9 +929,14 @@ main{max-width:1140px;padding-bottom:70px}
 .bktap{position:absolute;line-height:1;pointer-events:none;z-index:4;will-change:transform,opacity}
 .bkring{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid rgba(255,255,255,.95);box-shadow:0 0 12px rgba(255,214,102,.9);pointer-events:none;z-index:3;-webkit-animation:bkRing .65s ease-out forwards;animation:bkRing .65s ease-out forwards}
 @-webkit-keyframes bkRing{to{-webkit-transform:scale(6);opacity:0}}@keyframes bkRing{to{transform:scale(6);opacity:0}}
-.bkhint{position:absolute;left:50%;bottom:14px;z-index:5;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:rgba(255,255,255,.92);color:#7a4b9c;font-size:20px;padding:8px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.15);pointer-events:none;-webkit-animation:bkHint 1.2s ease-in-out 3 both,bkHintOut .6s 4s forwards;animation:bkHint 1.2s ease-in-out 3 both,bkHintOut .6s 4s forwards}
+.bkhint{position:absolute;left:50%;bottom:14px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:5;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:rgba(255,255,255,.92);color:#7a4b9c;font-size:clamp(14px,2.2vw,19px);padding:8px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.15);pointer-events:none;-webkit-animation:bkHint 1.2s ease-in-out 3 both,bkHintOut .6s 4s forwards;animation:bkHint 1.2s ease-in-out 3 both,bkHintOut .6s 4s forwards}
 @-webkit-keyframes bkHint{50%{-webkit-transform:translateX(-50%) translateY(-8px)}}@keyframes bkHint{50%{transform:translateX(-50%) translateY(-8px)}}
 @-webkit-keyframes bkHintOut{to{opacity:0}}@keyframes bkHintOut{to{opacity:0}}
+.bkwob{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;display:block}
+.bktalk{position:absolute;z-index:6;-webkit-transform:translate(-50%,-100%);transform:translate(-50%,-100%);background:#fff;color:#c2255c;font-size:22px;padding:8px 16px;border-radius:20px;border:3px solid #ffc9de;box-shadow:0 6px 14px rgba(120,40,80,.2);white-space:nowrap;pointer-events:none;-webkit-animation:bkTalk 1.5s ease-out forwards;animation:bkTalk 1.5s ease-out forwards}
+.bktalk:after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+@-webkit-keyframes bkTalk{0%{-webkit-transform:translate(-50%,-80%) scale(.3);opacity:0}15%{-webkit-transform:translate(-50%,-100%) scale(1.1);opacity:1}25%{-webkit-transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{-webkit-transform:translate(-50%,-140%);opacity:0}}
+@keyframes bkTalk{0%{transform:translate(-50%,-80%) scale(.3);opacity:0}15%{transform:translate(-50%,-100%) scale(1.1);opacity:1}25%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-140%);opacity:0}}
 </style>
 </body>
 </html>
