@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex,nofollow,noimageindex">
-<meta name="app-ver" content="20261223204844">
+<meta name="app-ver" content="20261223205407">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -765,19 +765,15 @@ function bkSpawn(layer,x,y,em,dist,size,dur){var s=document.createElement('span'
   var a=Math.random()*Math.PI*2,dx=Math.cos(a)*dist,dy=Math.sin(a)*dist-dist*.35,r=(Math.random()*120-60);
   if(s.animate){s.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) translate('+dx*.6+'px,'+dy*.6+'px) scale(1.25) rotate('+r*.5+'deg)',opacity:1,offset:.35},{transform:'translate(-50%,-50%) translate('+dx+'px,'+(dy+30)+'px) scale(.8) rotate('+r+'deg)',opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'})}
   setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},dur+50)}
-/* ---------- 동화책 그림 터치 반응: 간지럼·말랑 움직임 ---------- */
-var BK_TALK=['히히, 간지러워!','까르르!','앗, 깜짝이야!','헤헤, 또 해 줘!','간질간질~','우와, 기분 좋아!','히히히!','거기 간지러워요!'];
+/* ---------- 동화책 그림 터치 반응: 인사와 말랑 움직임 ---------- */
+var BK_TALK=['안녕!','까꿍!','반가워!','같이 놀자!','야호!','하이파이브!','만나서 반가워!','오늘도 신나게!'];
 function bkGiggle(){try{if(!st.snd)return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;bkAC=bkAC||new AC();if(bkAC.state==='suspended')bkAC.resume();
-  var c=bkAC,t0=c.currentTime,base=bkRand(620,760),n=3+Math.floor(Math.random()*2);
-  for(var k=0;k<n;k++){var t=t0+k*.11,o=c.createOscillator(),g=c.createGain(),v=c.createOscillator(),vg=c.createGain(),f=base*(1+k*.06);
-    o.type='triangle';o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f*.85,t+.09);
-    v.frequency.value=28;vg.gain.value=f*.04;v.connect(vg);vg.connect(o.frequency);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.1);
-    o.connect(g);g.connect(c.destination);o.start(t);v.start(t);o.stop(t+.12);v.stop(t+.12)}}catch(e){}}
-function bkSay(layer,x,y,big){var s=document.createElement('span');s.className='bktalk';s.textContent=big?'꺄르르르! 너무 간지러워!':BK_TALK[Math.floor(Math.random()*BK_TALK.length)];
+  var c=bkAC,t0=c.currentTime,N=[[523,659],[587,784],[659,880],[784,1047]][Math.floor(Math.random()*4)];
+  N.forEach(function(f,k){var t=t0+k*.1,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.32)})}catch(e){}}
+function bkSay(layer,x,y,big){var s=document.createElement('span');s.className='bktalk';s.textContent=big?'우아, 신나는 하루야!':BK_TALK[Math.floor(Math.random()*BK_TALK.length)];
   var w=layer.clientWidth;s.style.left=Math.max(70,Math.min(w-70,x))+'px';s.style.top=Math.max(40,y-40)+'px';layer.appendChild(s);
   setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},1500);
-  try{if(window.speechSynthesis&&!speechSynthesis.speaking&&st.snd){var u=new SpeechSynthesisUtterance(s.textContent.replace(/[~!]/g,'!'));u.lang='ko-KR';u.rate=1.05;u.pitch=1.35;if(koVoice)u.voice=koVoice;speechSynthesis.speak(u)}}catch(e){}}
+  try{if(window.speechSynthesis&&!speechSynthesis.speaking&&st.snd){var u=new SpeechSynthesisUtterance(s.textContent.replace(/[~!]/g,'!'));u.lang='ko-KR';u.rate=.95;u.pitch=1.08;if(koVoice)u.voice=koVoice;speechSynthesis.speak(u)}}catch(e){}}
 /* 누른 자리를 말랑하게 흔드는 캔버스 효과 */
 function bkWobbleSetup(host,atlas,panel){var pp=host.querySelector('.picture-panel');if(!pp)return null;
   var st0={pp:pp,ready:false,cv:null,ctx:null,src:null,w:0,h:0,anims:[],raf:0};
@@ -817,10 +813,10 @@ function bkTouchable(host,atlas,panel){if(!host||host._bkt)return;host._bkt=1;va
     if(W&&pr)bkWobbleStart(W,e.clientX-pr.left,e.clientY-pr.top,big);
     else if(host.animate)host.animate([{transform:'rotate(0)'},{transform:'rotate(-1.5deg) scale(1.02)'},{transform:'rotate(1.5deg)'},{transform:'rotate(-.8deg)'},{transform:'rotate(0)'}],{duration:500,easing:'ease-out'});
     bkGiggle();bkSay(layer,x,y,big);
-    for(var i=0;i<(big?6:2);i++)bkSpawn(layer,x,y,i%2?'💕':(big?'✨':fx.e[0]),bkRand(30,big?110:60),bkRand(16,24),900)});
+    for(var i=0;i<(big?6:2);i++)bkSpawn(layer,x,y,i%2?'⭐':(big?'✨':fx.e[0]),bkRand(30,big?110:60),bkRand(16,24),900)});
   host.style.touchAction='manipulation';host.classList.add('bktouch')}
 var bkDecorate0=bkDecorate;bkDecorate=function(b,pg){bkDecorate0(b,pg);try{var ill=app.querySelector('.picturebook-illustration'),p=b.pages[pg]||{};bkTouchable(ill,p.atlas||b.atlas,p.panel);
-  if(ill&&(st.bkTouchHint||0)<2){st.bkTouchHint=2;save();ill.insertAdjacentHTML('beforeend','<span class="bkhint">👆 친구들을 콕콕 눌러 간지럽혀 봐요!</span>')}}catch(e){}};
+  if(ill&&(st.bkTouchHint||0)<2){st.bkTouchHint=2;save();ill.insertAdjacentHTML('beforeend','<span class="bkhint">👆 친구들을 콕 눌러 인사해 봐요!</span>')}}catch(e){}};
 var bookCover1=bookCover;bookCover=function(b){bookCover1(b);try{bkTouchable(app.querySelector('.cover-object'),b.atlas,b.cover)}catch(e){}};
 
 /* ---------- 놀이 메뉴 + 그림 그리기 ---------- */
