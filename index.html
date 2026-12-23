@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex,nofollow,noimageindex">
-<meta name="app-ver" content="20261223164138">
+<meta name="app-ver" content="20261223172807">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -929,14 +929,14 @@ function touchPlay(){
   if(!window.Matter){$('tpbar').textContent='놀이를 불러오지 못했어요';return}
   var S={id:VID,mode:'',cv:$('tpcv'),st:$('tpst'),lay:$('tplay'),grav:'earth',g:{x:0,y:1},ptr:{},acc:0,last:0,fps:60,star:false,sel:'bouncy',wsel:'duck',tilt:false};
   S.ctx=S.cv.getContext('2d');S.st._tp=S;TP=S;
-  [].forEach.call(app.querySelectorAll('[data-tm]'),function(b){b.onclick=function(){tpMode(S,b.getAttribute('data-tm'))}});
+  [].forEach.call(app.querySelectorAll('[data-tm]'),function(b){b.onclick=function(){S.run=0;tpMode(S,b.getAttribute('data-tm'))}});
   var P=function(e){var r=S.cv.getBoundingClientRect();return{x:(e.clientX-r.left)*S.W/r.width,y:(e.clientY-r.top)*S.H/r.height}};
   S.cv.addEventListener('pointerdown',function(e){e.preventDefault();try{S.cv.setPointerCapture(e.pointerId)}catch(x){}
     var p=P(e),q=S.ptr[e.pointerId]={x:p.x,y:p.y,x0:p.x,y0:p.y,t0:Date.now(),far:0,px:p.x,py:p.y};S.used=(S.used||0)+1;if(S.quiz&&S.quiz.down&&S.quiz.down(q)){q.eat=1;return}S.sc.down(q)});
   S.cv.addEventListener('pointermove',function(e){var q=S.ptr[e.pointerId];if(!q)return;e.preventDefault();var p=P(e);q.px=q.x;q.py=q.y;q.x=p.x;q.y=p.y;q.far=Math.max(q.far,Math.sqrt((p.x-q.x0)*(p.x-q.x0)+(p.y-q.y0)*(p.y-q.y0)));if(!q.eat&&S.sc.move)S.sc.move(q)});
   var up=function(e){var q=S.ptr[e.pointerId];if(!q)return;delete S.ptr[e.pointerId];q.tap=e.type==='pointerup'&&q.far<14&&Date.now()-q.t0<300;if(!q.eat)S.sc.up(q)};
   S.cv.addEventListener('pointerup',up);S.cv.addEventListener('pointercancel',up);
-  var rt=0;window.onresize=function(){clearTimeout(rt);rt=setTimeout(function(){if(S.id===VID)tpMode(S,S.mode,true)},250)};S.qT=0;
+  var rt=0;window.onresize=function(){clearTimeout(rt);rt=setTimeout(function(){if(S.id===VID){S.run=0;tpMode(S,S.mode,true)}},250)};S.qT=0;
   S.motion=function(e){var a=e.accelerationIncludingGravity;if(!S.tilt||!a||a.x==null)return;S.gotMotion=true;
     var ios=/iP(ad|hone|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1),k=(ios?1:-1)/9.81,x=a.x*k,y=a.y*k,o=window.orientation;if(o==null)o=(screen.orientation&&screen.orientation.angle)||0;if(o===270)o=-90;
     var gx=x,gy=-y;if(o===90){gx=-y;gy=-x}else if(o===-90){gx=y;gy=x}else if(o===180||o===-180){gx=-x;gy=y}
@@ -958,7 +958,7 @@ function tpMode(S,m,quiet){
   [].forEach.call(app.querySelectorAll('[data-tm]'),function(b){b.classList.toggle('on',b.getAttribute('data-tm')===m)});
   S.sc=m==='jelly'?tpJelly(S):tpRigid(S,m);if(S.quiz&&S.quiz.setup)S.quiz.setup();tpBar(S);
   if(!quiet)speak({jelly:'말랑 친구예요. 쭉 잡아당겼다가 놓아 봐요!',ball:'빈 곳을 누르면 공이 나와요. 잡아서 휙 던져 봐요!',block:'공룡 공을 뒤로 당겼다가 놓아 봐요. 와르르!',water:'물에 뜰까요, 가라앉을까요? 퐁당 넣어 봐요!'}[m])}
-function tpBar(S){var b=$('tpbar'),h='';if(S.quiz){b.innerHTML='<button class="tpb"><b>⏭️</b>나중에 풀기</button>';b.firstChild.onclick=function(){tpQuizEnd(S,0)};return}
+function tpBar(S){var b=$('tpbar'),h='';if(S.quiz){b.innerHTML=(S.run?'<button class="tpb" data-e="n"><b>⏭️</b>다음 문제</button>':'')+'<button class="tpb" data-e="s"><b>⏹️</b>그만 풀기</button>';[].forEach.call(b.children,function(el){el.onclick=function(){if(S.quiz.over)return;tpQuizEnd(S,0,el.getAttribute('data-e')==='s')}});return}
   var pal=S.mode==='ball'?['bouncy','beach','bowl','balloon','wood']:S.mode==='water'?['duck','apple','log','ice','stone','anchor']:null,cur=S.mode==='water'?S.wsel:S.sel;
   if(pal)h+=pal.map(function(k){return'<button class="tpb'+(cur===k?' on':'')+'" data-k="'+k+'"><b>'+TPKIND[k].e+'</b>'+TPKIND[k].n+'</button>'}).join('')+'<i class="tpsep"></i>';
   if(S.mode!=='water')h+=[['earth','🌍','지구'],['moon','🌙','달'],['space','🚀','우주']].map(function(g){return'<button class="tpb'+(S.grav===g[0]?' on':'')+'" data-g="'+g[0]+'"><b>'+g[1]+'</b>'+g[2]+'</button>'}).join('');
@@ -967,7 +967,7 @@ function tpBar(S){var b=$('tpbar'),h='';if(S.quiz){b.innerHTML='<button class="t
   [].forEach.call(b.querySelectorAll('button'),function(el){el.onclick=function(){var k=el.getAttribute('data-k'),g=el.getAttribute('data-g'),x=el.getAttribute('data-x');
     if(k){if(S.mode==='water')S.wsel=k;else S.sel=k;speak(TPKIND[k].n)}
     if(g){S.grav=g;speak({earth:'지구예요. 쿵 떨어져요!',moon:'달나라예요. 천천히 떨어져요!',space:'우주예요. 둥둥 떠다녀요!'}[g]);if(g==='space'&&S.sc.nudge)S.sc.nudge()}
-    if(x==='quiz'){tpQuiz(S);return}if(x==='again'){tpMode(S,S.mode,true);return}
+    if(x==='quiz'){tpRun(S);return}if(x==='again'){tpMode(S,S.mode,true);return}
     if(x==='tilt'){if(S.tilt){S.tilt=false}else{var on=function(){S.tilt=true;S.g={x:0,y:1};S.gotMotion=false;tpBar(S);speak('아이패드를 이쪽저쪽 기울여 봐요!');setTimeout(function(){if(S.id===VID&&S.tilt&&!S.gotMotion){S.tilt=false;tpBar(S);speak('이 기기에서는 기울이기를 쓸 수 없어요')}},2500)};
       if(DeviceMotionEvent.requestPermission){DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted')on();else speak('동작 사용을 허용해 주세요')})['catch'](function(){});return}on();return}}
     tpBar(S)}})}
@@ -978,13 +978,18 @@ function tpSky(S,c){var g=c.createLinearGradient(0,0,0,S.H),k=S.mode==='water'?'
 
 /* ===== 놀이 중간 깜짝 문제 ===== */
 var TPQ_EVERY=50000,TPW=[['사과','🍎'],['나비','🦋'],['우유','🥛'],['포도','🍇'],['토끼','🐰'],['오리','🦆'],['모자','👒'],['기차','🚂'],['버스','🚌'],['나무','🌳'],['가지','🍆'],['수박','🍉'],['문어','🐙'],['여우','🦊'],['딸기','🍓'],['바다','🌊']],TPNUM=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'],tpLast={},tpBag=[];
-function tpPick(a,k){var x;do{x=pick(a)}while(a.length>1&&tpLast[k]===x);tpLast[k]=x;return x}
-function tpAsk(S,html,say){var d=document.createElement('div');d.className='tpq';d.innerHTML='<button class="tpqs" aria-label="다시 듣기">🔊</button><span>'+html+'</span>';S.lay.appendChild(d);d.firstChild.onclick=function(){speak(say)};speak(say);return d}
+function tpPick(a,k){k+=a.length;var g=tpLast[k];if(!g||!g.length){g=shuf(a);if(tpLast['_'+k]===g[0]&&g.length>1)g.push(g.shift());tpLast[k]=g}var x=g.shift();tpLast['_'+k]=x;return x}
+function tpAsk(S,html,say){var d=document.createElement('div');d.className='tpq';d.innerHTML='<button class="tpqs" aria-label="다시 듣기">🔊</button><span>'+html+'</span>'+(S.run?'<i class="tpn">'+S.run+'/'+TPRUN+'</i>':'');S.lay.appendChild(d);d.firstChild.onclick=function(){speak(say)};speak(say);return d}
+var TPRUN=5;
+function tpRun(S){if(S.quiz)return;S.run=1;tpQuiz(S)}
 function tpQuiz(S){if(S.quiz)return;tpSnd('boing',.6);var m=S.mode,q=m==='jelly'?tpqBubble(S):m==='ball'?tpqBasket(S):m==='block'?tpqWord(S):tpqFloat(S);
   if(m==='ball'||m==='block'){S.grav='earth';S.nextQ=q;tpMode(S,m,true)}else{S.quiz=q;S.lay.innerHTML='';q.setup();tpBar(S)}}
-function tpRight(S,say){if(S.quiz.over)return;S.quiz.over=1;speak(say);addStar();burst(S.st);cheer(S.st);var q=S.quiz;later(function(){if(TP===S&&S.quiz===q)tpQuizEnd(S,1)},3400)}
+function tpRight(S,say){if(S.quiz.over)return;S.quiz.over=1;speak(say);addStar();burst(S.st);cheer(S.st);var q=S.quiz;var nx=function(){if(TP!==S||S.quiz!==q)return;if(document.querySelector('.prize')){later(nx,500);return}tpQuizEnd(S,1)};later(nx,S.run?2900:3400)}
 function tpWrong(S,say){loseStar();speak(say)}
-function tpQuizEnd(S,ok){var q=S.quiz;S.quiz=null;S.qT=0;S.used=0;S.lay.innerHTML='';if(q&&q.end)q.end();if(S.mode==='ball'||S.mode==='block')tpMode(S,S.mode,true);else tpBar(S)}
+function tpQuizEnd(S,ok,stop){var q=S.quiz;S.quiz=null;S.qT=0;S.used=0;S.lay.innerHTML='';if(q&&q.end)q.end();
+  if(S.run&&!stop&&S.run<TPRUN){S.run++;tpQuiz(S);return}
+  var fin=S.run&&!stop;S.run=0;if(S.mode==='ball'||S.mode==='block')tpMode(S,S.mode,true);else tpBar(S);
+  if(fin){var d=document.createElement('div');d.className='tpfin';d.innerHTML='<b>🏆</b>'+TPRUN+'문제를 모두 했어요!';S.lay.appendChild(d);burst(S.st);speak('우와! 다섯 문제를 모두 했어요! 이제 마음껏 놀아요!');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},3500)}}
 /* 말랑 친구: 친구를 끌어 글자 방울 터뜨리기 */
 function tpqBubble(S){var t=tpPick(['c','v','n'],'bt'),pool=t==='c'?C.slice(0,14).map(function(c){return[c[0],c[1]]}):t==='v'?V.slice(0,10).map(function(c){return[c[0],c[1]]}):SINO.slice(0,st.lv).map(function(n,i){return[String(i+1),n]}),
     a=tpPick(pool.map(function(p){return p[0]}),'b'+t),ans=pool.filter(function(p){return p[0]===a})[0],opt=shuf([ans].concat(shuf(pool.filter(function(p){return p!==ans})).slice(0,2))),bs=[],T=0,Q={ans:ans};
@@ -998,18 +1003,27 @@ function tpqBubble(S){var t=tpPick(['c','v','n'],'bt'),pool=t==='c'?C.slice(0,14
       c.fillStyle='#3b2d4a';c.font=Math.round(r*1.25)+'px Jua,"Apple SD Gothic Neo",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.o[0],b.x,b.y+r*.06);c.globalAlpha=1})};
   return Q}
 /* 통통 공: 바구니에 개수만큼 담기 */
-function tpqBasket(S){var mx=st.lv,add=tpPick(['n','p'],'bk')==='p',N=tpPick(Array.from({length:mx-1},function(_,i){return i+2}),'bn'),a=add?rnd(1,N-1):0,Q={kind:'bean',N:N},cnt=0,since=0,over=false,box;
+function tpqBasket(S){var mx=st.lv,add=tpPick(['n','p'],'bk')==='p',N=tpPick(Array.from({length:mx-1},function(_,i){return i+2}),'bn'),a=add?rnd(1,N-1):0,Q={N:N},cnt=0,since=0,first=null,box;Q.t=0;
   if(a!==Math.floor(a))a=Math.max(1,Math.floor(a));var b=N-a;
-  Q.setup=function(){var M=Matter,w=S.u*.34,h=S.u*.23,x=S.W/2,y=S.H-S.fl,t=18,o={isStatic:true,friction:.2,restitution:0};box={x:x,y:y,w:w,h:h,t:t};Q.box=box;
+  Q.setup=function(){var M=Matter,w=S.u*.34,h=Math.min(S.u*.27,S.H*.42),x=S.W/2,y=S.H-S.fl,t=18,o={isStatic:true,friction:.2,restitution:0};box={x:x,y:y,w:w,h:h,t:t};Q.box=box;
     M.Composite.add(S.sc.E.world,[M.Bodies.rectangle(x-w/2-t/2,y-h/2,t,h,o),M.Bodies.rectangle(x+w/2+t/2,y-h/2,t,h,o)]);
-    if(add)tpAsk(S,'<b class="big">'+a+' + '+b+'</b> 만큼 바구니에 담아요',KCNT(a)+' 개 더하기 '+KCNT(b)+' 개는 모두 몇 개일까요? 바구니 위를 콕콕 눌러 담아 봐요!');
-    else tpAsk(S,'바구니에 <b class="big">'+N+'개</b> 담아요','바구니에 '+N+'개를 담아 봐요! 바구니 위를 콕콕 누르면 돼요.')};
-  Q.step=function(){if(Q.over)return;var held={},n=0;for(var id in S.ptr)if(S.ptr[id].b)held[S.ptr[id].b.id]=1;S.sc.items.forEach(function(i){var p=i.position;if(!held[i.id]&&Math.abs(p.x-box.x)<box.w/2&&p.y>box.y-box.h)n++});
+    var r=TPKIND.bean.r*S.u,side=(S.W-w)/2-t,n=N+3,per=Math.max(2,Math.floor((side-10)/(r*2.15)));Q.box.r=r;
+    for(var i=0;i<n;i++){var L=i%2===0,k=Math.floor(i/2),cx=(k%per+.5)*r*2.15+8;var nb=S.sc.add('bean',L?x-w/2-t-cx:x+w/2+t+cx,y-r-Math.floor(k/per)*r*2.1);nb.friction=.8;if(!i)first=nb}
+    if(add)tpAsk(S,'공을 <b class="big">'+a+' + '+b+'</b> 만큼 담아요',KCNT(a)+' 개 더하기 '+KCNT(b)+' 개는 모두 몇 개일까요? 공을 콕 눌러서 바구니에 담아 봐요!');
+    else tpAsk(S,'공을 <b class="big">'+N+'개</b> 담아요','공 '+N+'개를 담아 봐요! 공을 콕 누르면 바구니로 쏙 들어가요.')};
+  var inside=function(p){return Math.abs(p.x-box.x)<box.w/2&&p.y>box.y-box.h-box.r};
+  /* 콕 누르면 포물선으로 바구니에 쏙, 바구니 안의 공은 밖으로 톡 */
+  Q.tap=function(b){if(!b||Q.over||b.isSensor)return;var g=.27778,p=b.position,out=inside(p),top=box.y-box.h-box.r*2.6,to=out?(p.x<box.x?box.x-box.w/2-box.t-box.r*3:box.x+box.w/2+box.t+box.r*3):box.x+bkRand(-.24,.24)*box.w,
+      vy=-Math.sqrt(2*g*Math.max(30,p.y-top)),yr=out?box.y-box.r*1.3:box.y-box.h+box.r,T=-vy/g+Math.sqrt(2*Math.max(10,yr-(p.y-vy*vy/(2*g)))/g);
+      b.fly={x:p.x,y:p.y,vx:(to-p.x)/T,vy:vy,g:g,t:0,T:T};b.isSensor=true;tpSnd('boing',.5)};
+  Q.step=function(){Q.t++;S.sc.items.forEach(function(b){var f=b.fly;if(!f)return;f.t++;var t=Math.min(f.t,f.T);Matter.Body.setPosition(b,{x:f.x+f.vx*t,y:f.y+f.vy*t+f.g*t*t/2});Matter.Body.setVelocity(b,{x:f.vx,y:Math.min(9,f.vy+f.g*t)});if(f.t>=f.T){b.fly=null;b.isSensor=false}});
+    if(Q.over)return;var held={},n=0;for(var id in S.ptr)if(S.ptr[id].b)held[S.ptr[id].b.id]=1;S.sc.items.forEach(function(i){var p=i.position;if(!held[i.id]&&!i.isSensor&&inside(p))n++});if(n)Q.used=1;
     if(n!==cnt){if(n>cnt)speak(n<=N?TPNUM[n]+'!':'어, '+KCNT(n-N)+' 개가 많아요. 꺼내 볼까요?');cnt=n;Q.cnt=n;since=0}else since++;
     if(cnt===N&&since>95)tpRight(S,add?KCNT(a)+' 개 더하기 '+KCNT(b)+' 개는 '+KCNT(N)+' 개! 정답이에요!':KCNT(N)+' 개! 딱 맞게 담았어요!')};
-  Q.draw=function(c){var L=box.x-box.w/2-box.t,W=box.w+box.t*2,T=box.y-box.h;c.fillStyle='rgba(201,139,85,.38)';c.fillRect(L,T,W,box.h);c.strokeStyle='rgba(141,90,59,.5)';c.lineWidth=3;for(var i=1;i<4;i++){c.beginPath();c.moveTo(L,T+box.h*i/4);c.lineTo(L+W,T+box.h*i/4);c.stroke()}
+  Q.draw=function(c){var tt=Q.t,L=box.x-box.w/2-box.t,W=box.w+box.t*2,T=box.y-box.h;c.fillStyle='rgba(201,139,85,.14)';c.fillRect(L,T,W,box.h);c.strokeStyle='rgba(141,90,59,.5)';c.lineWidth=3;for(var i=1;i<4;i++){c.beginPath();c.moveTo(L,T+box.h*i/4);c.lineTo(L+W,T+box.h*i/4);c.stroke()}
     c.fillStyle='#a8703f';c.fillRect(L,T,box.t,box.h);c.fillRect(L+W-box.t,T,box.t,box.h);c.fillStyle='#c98b55';c.fillRect(L-8,T-10,box.t+12,16);c.fillRect(L+W-box.t-4,T-10,box.t+12,16);
-    c.fillStyle='#fff';c.beginPath();c.arc(L+W+48,T+box.h/2,34,0,7);c.fill();c.fillStyle=cnt===N?'#12805e':cnt>N?'#e03131':'#4a3a5a';c.font='40px Jua,"Apple SD Gothic Neo",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(cnt,L+W+48,T+box.h/2+2)};
+    c.fillStyle='#fff';c.beginPath();c.arc(box.x,T-46,32,0,7);c.fill();c.fillStyle=cnt===N?'#12805e':cnt>N?'#e03131':'#4a3a5a';c.font='40px Jua,"Apple SD Gothic Neo",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(cnt,box.x,T-44);
+    if(!Q.used&&first){var f=Math.abs(Math.sin(tt/14));c.font='54px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.fillText('👇',first.position.x,first.position.y-box.r-34-f*16)}};
   return Q}
 /* 와르르 블록: 글자 블록으로 낱말 만들기 */
 function tpqWord(S){var w=tpPick(TPW,'w'),sy=w[0].split(''),Q={word:w[0]},slots=[],z;
@@ -1109,7 +1123,7 @@ function tpRigid(S,mode){var M=Matter,E=M.Engine.create({positionIterations:10,v
     b.k=kind;b.K=K;b.R=r;b.o=o||null;b.col=o&&o.col;b.hue=Math.floor(Math.random()*360);items.push(b);M.Composite.add(E.world,b);return b};
   var del=function(b){M.Composite.remove(E.world,b);var i=items.indexOf(b);if(i>=0)items.splice(i,1);for(var id in S.ptr)if(S.ptr[id].b===b)drop(S.ptr[id])};
   var drop=function(q){if(q.con){M.Composite.remove(E.world,q.con);q.con=null}q.b=null};
-  var at=function(p){var f=M.Query.point(items,p);if(f.length)return f[f.length-1];var best=null,bd=34*34;items.forEach(function(b){var d=(b.position.x-p.x)*(b.position.x-p.x)+(b.position.y-p.y)*(b.position.y-p.y)-b.R*b.R;if(d<bd){bd=d;best=b}});return best};
+  var at=function(p){var on=items.filter(function(b){return !b.isSensor}),f=M.Query.point(on,p);if(f.length)return f[f.length-1];var best=null,bd=34*34;on.forEach(function(b){var d=(b.position.x-p.x)*(b.position.x-p.x)+(b.position.y-p.y)*(b.position.y-p.y)-b.R*b.R;if(d<bd){bd=d;best=b}});return best};
   if(mode==='ball'&&!S.quiz){add('beach',W*.3,H*.3);add('bouncy',W*.5,H*.2);add('bowl',W*.72,H*.4);add('balloon',W*.85,H*.6);add('wood',W*.15,H*.5)}
   if(mode==='water'){nc=Math.ceil(W/12)+1;for(var i=0;i<nc;i++)cols.push({h:0,v:0});add('duck',W*.3,H*.2);add('apple',W*.55,H*.12);add('stone',W*.78,H*.1)}
   if(mode==='block'&&!S.quiz){sling={x:W*.17,y:H*.6};var u=Math.min(W*.07,H*.115),bx=W*.68,y=H-S.fl,C=['#ff8787','#ffd43b','#69db7c','#74c0fc','#b197fc','#ffa94d'],n=0;
@@ -1125,7 +1139,7 @@ function tpRigid(S,mode){var M=Matter,E=M.Engine.create({positionIterations:10,v
   sc.surf=surf;
   var under=function(b,ly){/* 물에 잠긴 부분의 넓이와 중심 */var V=b.vertices,o=[],n=V.length;for(var i=0;i<n;i++){var p=V[i],q=V[(i+1)%n],pi=p.y>ly,qi=q.y>ly;if(pi)o.push({x:p.x,y:p.y});if(pi!==qi){var t=(ly-p.y)/(q.y-p.y);o.push({x:p.x+(q.x-p.x)*t,y:ly})}}if(o.length<3)return null;var A=0,cx=0,cy=0;for(i=0;i<o.length;i++){p=o[i];q=o[(i+1)%o.length];var c=p.x*q.y-q.x*p.y;A+=c;cx+=(p.x+q.x)*c;cy+=(p.y+q.y)*c}A/=2;if(Math.abs(A)<1)return null;return{a:Math.abs(A),x:cx/(6*A),y:cy/(6*A)}};
   sc.step=function(){var g=tpGrav(S),air=S.grav==='moon'&&mode!=='water'?0:1;E.gravity.x=g.x;E.gravity.y=g.y;
-    items.slice().forEach(function(b){b.frictionAir=(b.K.air||.0015)*air;if(S.grav==='space')b.frictionAir*=.3;
+    items.slice().forEach(function(b){b.frictionAir=(b.K.air||.0015)*air;if(S.grav==='space')b.frictionAir*=.3;if(b.isSensor)b.frictionAir=0;
       /* 공기 부력: 공기가 있는 곳에서만 풍선이 떠오름 */
       if(b.K.lift&&air)M.Body.applyForce(b,b.position,{x:-b.mass*g.x*.001*b.K.lift,y:-b.mass*g.y*.001*b.K.lift});
       if(mode==='water'){var ly=surf(b.position.x),s=under(b,ly);if(s){var mw=.001*s.a,c=.035/277.8;/* 아르키메데스: 밀어낸 물의 무게만큼 */
@@ -1146,7 +1160,7 @@ function tpRigid(S,mode){var M=Matter,E=M.Engine.create({positionIterations:10,v
   sc.up=function(q){if(q.sl){q.sl=0;var px=sling.x-shot.x,py=sling.y-shot.y,pl=Math.sqrt(px*px+py*py);if(pl<18){shot=null;speak('뒤로 쭉 당겼다가 놓아 봐요');return}
       /* 고무줄 탄성 에너지 → 운동 에너지: 속도는 당긴 길이에 비례 */
       var b=add('bowl',shot.x,shot.y),k=30/Math.min(150,W*.15);M.Body.setDensity(b,.003);b.dino=1;M.Body.setVelocity(b,{x:px*k,y:py*k});M.Body.setAngularVelocity(b,.1);tpSnd('boing',.8);shots.push(b);if(shots.length>3)del(shots.shift());shot='wait';later(function(){shot=null},900);return}
-    var b2=q.b;drop(q);if(!q.tap)return;
+    var b2=q.b;drop(q);if(!q.tap)return;if(S.quiz&&S.quiz.tap){S.quiz.tap(b2);return}
     if(b2){/* 같은 힘으로 쳐도 무거우면 덜 움직임: Δv = J/m */var J=30*S.u*S.u/810000,a=(b2.position.x-q.x)/b2.R;M.Body.setVelocity(b2,{x:b2.velocity.x+Math.max(-14,Math.min(14,a*J*.6/b2.mass)),y:b2.velocity.y-Math.min(17,J/b2.mass)});M.Body.setAngularVelocity(b2,b2.angularVelocity+a*.08);tpSnd('boing',.4);return}
     if(mode==='block')return;var kind=S.quiz&&S.quiz.kind||(mode==='water'?S.wsel:S.sel),K=TPKIND[kind],r=K.r*S.u*1.3,y=Math.max(r,Math.min(H-S.fl-r,q.y));if(mode==='water'&&y>lvl-r)y=Math.max(r,lvl-r*2.5);
     if(items.length>=24)del(items[0]);var nb=add(kind,Math.max(r,Math.min(W-r,q.x)),y);nb.fresh=1;if(S.grav==='space')M.Body.setVelocity(nb,{x:bkRand(-2,2),y:bkRand(-2,2)});tpSnd('beach',.25)};
@@ -1336,6 +1350,9 @@ main{max-width:1140px;padding-bottom:70px}
 .tpa{pointer-events:auto;border:0;border-radius:22px;background:#fff;color:#4a3a5a;font:inherit;font-size:clamp(20px,2.6vw,26px);padding:14px 26px;box-shadow:0 6px 0 rgba(20,60,110,.35)}
 .tpa b{font-weight:400;margin-right:8px}.tpans.done .tpa{opacity:.35}.tpans.done .tpa.on{opacity:1;background:#ffe066}
 .tpqz{background:#e5dbff;box-shadow:0 4px 0 #b197fc}
+.tpn{font-style:normal;background:#9b6bf2;color:#fff;border-radius:999px;padding:3px 12px;font-size:.85em}
+.tpfin{position:absolute;left:50%;top:38%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#fff;border-radius:28px;padding:18px 34px;font-size:clamp(24px,3.4vw,36px);color:#4a3a5a;box-shadow:0 8px 0 rgba(90,60,120,.25);white-space:nowrap;text-align:center}
+.tpfin b{display:block;font-size:2.2em;font-weight:400;line-height:1.1}
 </style>
 </body>
 </html>
