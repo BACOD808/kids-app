@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex,nofollow,noimageindex">
-<meta name="app-ver" content="20261224224239">
+<meta name="app-ver" content="20261224225004">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -1223,7 +1223,7 @@ function capCan(){return capSt().free>0||(st.hearts||0)>0}
 function capHas(k){var c=capSt(),n=0,t=0;capAll().forEach(function(a){if(a.id.charAt(0)===k){t++;if(c.got[a.id])n++}});return[n,t]}
 function capCount(){var c=capSt(),n=0;capAll().forEach(function(a){if(c.got[a.id])n++});return n}
 /* 그림 → 캔버스 */
-function capTex(it,cb){if(CAPTEX[it.id]){cb(CAPTEX[it.id]);return}var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);CAPTEX[it.id]=c;cb(c)};img.src=it.pic}
+function capTex(it,cb){if(CAPTEX[it.id]){cb(CAPTEX[it.id]);return}var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);CAPTEX[it.id]=c;cb(c)};img.onerror=function(){if(!it.rt){it.rt=1;setTimeout(function(){capTex(it,cb)},400)}};img.src=it.pic}
 function capPic(it,cb){cb('<img src="'+it.pic+'" alt="'+it.n+'">')}
 function capDraw(){var c=capSt(),A=capAll();if(!c.bag.length){var nw=A.filter(function(a){return !c.got[a.id]});c.bag=shuf((nw.length?nw:A).map(function(a){return a.id}))}var id=c.bag.shift(),it=A.filter(function(a){return a.id===id})[0]||A[0],k=it.id.charAt(0),was=capHas(k);
   if(c.free>0)c.free--;else st.hearts=Math.max(0,(st.hearts||0)-1);it.isNew=!c.got[it.id];c.got[it.id]=(c.got[it.id]||0)+1;save();showRew();var h=capHas(k);it.set=was[0]<was[1]&&h[0]===h[1]?CAPSET.filter(function(x){return x[0]===k})[0][1]:'';return it}
@@ -1236,17 +1236,19 @@ function capSnd(k){if(!st.snd)return;try{var AC=window.AudioContext||window.webk
   if(k==='pop')tone(420,0,.14,.16,'sine',900)}catch(e){}}
 
 /* ===== 살아 움직이는 친구들: 그림을 그물망으로 휘어 움직임을 만듦 ===== */
-var CAPMOVES={d:['walk','walk','nod','jump','stomp'],f:['dance','wave','jump','spin','float'],t:['dance','jump','spin','wave'],a:['jump','dance','wave','stomp'],s:['float','float','dance','spin'],v:['drive','drive','jump'],y:['dance','jump','wave','spin'],u:['float','spin','wave']};
-function capMove(it){if(it.e==='🚀'||it.e==='🎈')return pick(['float','float','jump']);if(it.e==='✈️'||it.e==='🚁'||it.e==='🦋')return'float';if(it.e==='🚗'||it.e==='🚂')return pick(['drive','drive','jump']);return pick(CAPMOVES[it.id.charAt(0)])}
+var CAPMOVES={p:['dance','wave','jump','spin','float','wave'],d:['walk','walk','nod','jump','stomp'],f:['dance','wave','jump','spin','float'],t:['dance','jump','spin','wave'],a:['jump','dance','wave','stomp'],s:['float','float','dance','spin'],v:['drive','drive','jump'],y:['dance','jump','wave','spin'],u:['float','spin','wave']};
+function capMove(it){if(it.e==='🚀'||it.e==='🎈')return pick(['float','float','jump']);if(it.e==='✈️'||it.e==='🚁'||it.e==='🦋')return'float';if(it.e==='🚗'||it.e==='🚂')return pick(['drive','drive','jump']);return pick(CAPMOVES[it.id.charAt(0)]||['jump','wave','dance'])}
 function capStage(host,list,o){o=o||{};var gl=tpGL(),W=host.clientWidth,H=host.clientHeight,dpr=Math.min(1.75,window.devicePixelRatio||1),id=VID,A=[],stop=false,NX=10,NY=10,I=[],i,j;
-  if(!gl||gl.lost){list.forEach(function(it){capPic(it,function(h){if(!stop)host.insertAdjacentHTML('beforeend','<span class="capcss">'+h+'</span>')})});return{stop:function(){stop=true},hop:function(){}}}
+  if(!gl||gl.lost){list.forEach(function(it){capPic(it,function(h){if(!stop)host.insertAdjacentHTML('beforeend','<span class="capcss">'+h+'</span>')})});return{stop:function(){stop=true;[].slice.call(host.querySelectorAll('.capcss')).forEach(function(e){host.removeChild(e)})},hop:function(){}}}
+  var plain=function(){if(stop||host.querySelector('.capcss'))return;if(gl.cv.parentNode===host)host.removeChild(gl.cv);list.forEach(function(it){capPic(it,function(h){host.insertAdjacentHTML('beforeend','<span class="capcss">'+h+'</span>')})})};
   gl.clear();gl.cv.width=Math.round(W*dpr);gl.cv.height=Math.round(H*dpr);gl.g.viewport(0,0,gl.cv.width,gl.cv.height);gl.cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';host.appendChild(gl.cv);
   var sc=document.createElement('canvas');sc.width=64;sc.height=64;var sx=sc.getContext('2d'),gr=sx.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(40,20,70,1)');gr.addColorStop(1,'rgba(40,20,70,0)');sx.fillStyle=gr;sx.fillRect(0,0,64,64);var sh=gl.up(sc),SV=new Float32Array(16),SI=new Uint16Array([0,1,2,0,2,3]);
   for(j=0;j<NY;j++)for(i=0;i<NX;i++){var a=j*(NX+1)+i;I.push(a,a+1,a+NX+2,a,a+NX+2,a+NX+1)}I=new Uint16Array(I);
   list.forEach(function(it,k){capTex(it,function(c){if(stop)return;var slot=W/list.length,sz=Math.min(H*(o.fill||.74),slot*(o.wide||.92)),s=sz/Math.max(c.width,c.height),b={it:it,tex:gl.up(c),w:c.width*s,h:c.height*s,x:slot*(k+.5),y:H*(o.floor||.9),mv:o.first||'wave',t:-k*.18,dur:1.5,V:new Float32Array((NX+1)*(NY+1)*4),ph:Math.random()*6,side:k%2?1:-1};
     for(j=0;j<=NY;j++)for(i=0;i<=NX;i++){var q=(j*(NX+1)+i)*4;b.V[q+2]=i/NX;b.V[q+3]=j/NY}A.push(b)})});
   var last=0,T=0,ease=function(x){return x<0?0:x>1?1:x*x*(3-2*x)},PI=Math.PI;
-  var draw=function(now){if(stop||id!==VID||!host.parentNode||gl.lost)return;var dt=Math.min(.05,(now-(last||now))/1000);last=now;T+=dt;var g=gl.g;g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform2f(gl.s,W,H);
+  var draw=function(now){if(stop||id!==VID||!host.parentNode)return;if(gl.lost){plain();return}try{frame(now)}catch(e){plain();return}requestAnimationFrame(draw)};
+  var frame=function(now){var dt=Math.min(.05,(now-(last||now))/1000);last=now;T+=dt;var g=gl.g;g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.uniform2f(gl.s,W,H);
     A.forEach(function(b){b.t+=dt;if(b.t>b.dur){b.t=0;b.mv=capMove(b.it);b.dur={jump:1.05,spin:1.25,walk:2.6,drive:2.4,float:3,dance:2.2,nod:2,stomp:1.6,wave:1.8}[b.mv]||1.6}
       var p=Math.max(0,b.t/b.dur),e=Math.sin(PI*Math.min(1,p)),w=b.w,h=b.h,sy=1+.022*Math.sin(T*2.3+b.ph),kx=1,ox=0,oy=0,rot=.012*Math.sin(T*1.4+b.ph),m=b.mv,env=ease(p*5)*ease((1-p)*5),V=b.V;
       if(m==='jump'){if(p<.22){sy*=1-.2*Math.sin(p/.22*PI/2)}else if(p<.74){var a=(p-.22)/.52;oy=-h*.34*4*a*(1-a);sy*=1.1-.1*Math.abs(2*a-1)}else{a=(p-.74)/.26;sy*=1-.2*Math.sin(a*PI)*Math.exp(-a*1.5)}}
@@ -1261,9 +1263,8 @@ function capStage(host,list,o){o=o||{};var gl=tpGL(),W=host.clientWidth,H=host.c
         if(b.it.d){if(walk&&v<.42){X+=(.42-v)*w*.2*Math.sin(ph+(Math.abs(u*4)%2>1?PI:0)+u*5)*env;if(v<.12)Y-=h*.035*Math.max(0,Math.cos(ph+u*9))*env}if(nod)Y+=h*.05*Math.sin(p*PI*(m==='walk'?5:6)+(u>0?0:1.4))*4*u*u*env}
         else X+=v*v*w*.03*Math.sin(T*2+b.ph)+(b.it.f!=null&&Math.abs(u)>.28?w*.018*Math.sin(T*7+b.ph)*(u>0?1:-1):0);
         V[q]=b.x+ox+X*co-Y*si;V[q+1]=b.y+oy+X*si+Y*co}
-      var up=Math.min(1,-oy/(h*.4)),wq=w*(.46-.16*Math.max(0,up)),hq=wq*.16;SV[0]=SV[12]=b.x+ox-wq;SV[4]=SV[8]=b.x+ox+wq;SV[1]=SV[5]=b.y-hq;SV[9]=SV[13]=b.y+hq;SV[2]=SV[14]=SV[3]=SV[7]=0;SV[6]=SV[10]=SV[11]=SV[15]=1;gl.tri(sh,SV,SI,.34*(1-.6*Math.max(0,up)));gl.tri(b.tex,V,I,1)});
-    requestAnimationFrame(draw)};requestAnimationFrame(draw);
-  return{A:A,stop:function(){stop=true;if(gl.cv.parentNode===host)host.removeChild(gl.cv)},hop:function(x){var b=null,d=1e9;A.forEach(function(a){var q=Math.abs(a.x-x);if(q<d){d=q;b=a}});if(b){b.mv=b.it.id.charAt(0)==='d'?'jump':pick(['jump','spin','dance']);b.t=0;b.dur=b.mv==='dance'?2.2:1.15}return b}}}
+      var up=Math.min(1,-oy/(h*.4)),wq=w*(.46-.16*Math.max(0,up)),hq=wq*.16;SV[0]=SV[12]=b.x+ox-wq;SV[4]=SV[8]=b.x+ox+wq;SV[1]=SV[5]=b.y-hq;SV[9]=SV[13]=b.y+hq;SV[2]=SV[14]=SV[3]=SV[7]=0;SV[6]=SV[10]=SV[11]=SV[15]=1;gl.tri(sh,SV,SI,.34*(1-.6*Math.max(0,up)));gl.tri(b.tex,V,I,1)})};requestAnimationFrame(draw);
+  return{A:A,stop:function(){stop=true;[].slice.call(host.querySelectorAll('.capcss')).forEach(function(e){host.removeChild(e)});if(gl.cv.parentNode===host)host.removeChild(gl.cv)},hop:function(x){var b=null,d=1e9;A.forEach(function(a){var q=Math.abs(a.x-x);if(q<d){d=q;b=a}});if(b){b.mv=b.it.id.charAt(0)==='d'?'jump':pick(['jump','spin','dance']);b.t=0;b.dur=b.mv==='dance'?2.2:1.15}return b}}}
 
 /* ===== 전체 화면 등장 연출 ===== */
 function capReveal(it,col,done,album){var o=document.createElement('div');o.className='caprv';
@@ -2422,6 +2423,7 @@ body.picturebook-mode #tdbar{bottom:auto;top:66px;font-size:18px;padding:8px 18p
 .bqi,.bok,.bfa{position:relative;display:inline-block;width:58px;height:46px;vertical-align:middle}.bqi{width:44px;height:32px}.bqi i,.bok:before,.bfa:before{content:'';position:absolute;left:50%;margin-left:-11px;bottom:0;width:22px;height:24px;background:#7fb3dc;border:2px solid rgba(90,60,40,.5);border-radius:4px}.bqi i{height:18px}.bqi u,.bok:after,.bfa:after{content:'';position:absolute;left:4px;right:4px;bottom:24px;height:11px;background:#f6c453;border:2px solid rgba(90,60,40,.5);border-radius:4px}.bqi u{bottom:18px;left:14px;right:-10px}.bfa:after{left:30px;right:-18px;bottom:8px;-webkit-transform:rotate(58deg);transform:rotate(58deg)}
 .twd,.tnr{position:relative;display:inline-block;width:62px;height:58px}.twd i,.tnr i{position:absolute;left:50%;height:17px;border-radius:4px;border:2px solid rgba(90,60,40,.5)}.twd i:nth-child(1){width:58px;margin-left:-29px;bottom:0;background:#7fb3dc}.twd i:nth-child(2){width:40px;margin-left:-20px;bottom:17px;background:#f6c453}.twd i:nth-child(3){width:20px;margin-left:-10px;bottom:34px;background:#f08f7c}.tnr i:nth-child(1){width:16px;margin-left:-8px;bottom:0;background:#7fb3dc}.tnr i:nth-child(2){width:40px;margin-left:-20px;bottom:17px;background:#f6c453}.tnr i:nth-child(3){width:58px;margin-left:-29px;bottom:34px;background:#f08f7c}
 @media(orientation:portrait),(max-width:860px){.tmenu{grid-template-columns:repeat(3,minmax(0,1fr))}.tmenu .demo{height:calc((100vh - 262px)/5 - 58px);min-height:92px}.tptab{min-width:40px}}
+.caprs,.cappar{white-space:nowrap;text-align:center}.capcss{display:inline-block;height:100%;vertical-align:top;margin:0 6px}.capcss img{height:88%;max-height:none;width:auto;margin-top:3%}
 </style>
 </body>
 </html>
