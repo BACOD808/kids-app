@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex,nofollow,noimageindex">
-<meta name="app-ver" content="20261226095213">
+<meta name="app-ver" content="20261226095458">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -2546,7 +2546,7 @@ LAB.bpump={n:'후후 바람 넣기',e:'🎈',intro:'공룡 풍선이에요! 펌�
   for(i=0;i<40;i++)dots.push({x:bkRand(-.6,.6),y:bkRand(-.6,.6),a:Math.random()*6.283});
   if(!S.quiz){b=sc.put(D.k,D.n,x0);pm=dbPump(S,W*.2,H-S.fl+4,Math.min(u*.17,H*.27),'#7fa9cf');pm.n=D.cnt||0}sc.b=b;sc.pm=pm;
   var say=function(k,m){if(said[k])return false;said[k]=1;speak(m);return true},grd=function(o){var f=dbLoc(o,'f')[1]*o.sq,lo=fy-f;if(o.y>=lo){if(o.vy>1.1){dbBump(o,Math.min(2.4,o.vy*.5));dbSnd('sqk',.4)}o.y=lo;o.vy=o.vy>1.1?-o.vy*.32:0;o.vx*=.9;return true}return false};
-  var pop=function(){var r=dbR(b);dbBurst(S,P,b.x,b.y,r,DBC[b.k]);dbSnd('pop');b.gone=1;gone=1;shake=14;D.n=.06;D.cnt=0;pm.n=0;sc.flow=0;sc.lk=0;sc.tg=1;speak('뻥! 깜짝이야! 바람을 너무 많이 넣으면 풍선이 터져요. 새 풍선이 올 거예요!');tpBar(S)};sc.pop=pop;
+  var pop=function(){var r=dbR(b);dbBurst(S,P,b.x,b.y,r,DBC[b.k]);dbSnd('pop');b.gone=1;gone=1;shake=14;var hot=sc.tg>1&&D.n<1.24;D.n=.06;D.cnt=0;pm.n=0;sc.flow=0;sc.lk=0;sc.tg=1;speak(hot?'뻥! 깜짝이야! 따뜻해지니까 풍선이 너무 커져서 터졌어요. 새 풍선이 올 거예요!':'뻥! 깜짝이야! 바람을 너무 많이 넣으면 풍선이 터져요. 새 풍선이 올 거예요!');tpBar(S)};sc.pop=pop;
   sc.kind=function(k){if(!b)return;b.k=k;dbBump(b,2)};
   sc.step=function(){sc.t++;if(shake)shake--;sc.th+=(sc.tg-sc.th)*.014;sc.B.forEach(function(o){dbSoft(o)});
     if(S.quiz){sc.B.forEach(function(o){if(o.todo>0&&sc.t%16===0){o.todo--;o.air+=.095;o.cn=(o.cn||0)+1;dbSnd('puff');dbBump(o,.7)}if(o.lk&&o.air>.07){o.air-=.0065;o.v3+=bkRand(-.006,.006);if(sc.t%7===0)dbSnd('leak',.7)}o.n+=(o.air*(o.tt?1+(o.tt-1)*Math.min(1,(o.tc=(o.tc||0)+1)/90):1)-o.n)*.16;o.vy+=.2;o.y+=o.vy;grd(o)});if(pm&&pm.step())pm.any=1;return}
