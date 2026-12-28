@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="robots" content="noindex,nofollow,noimageindex">
-<meta name="app-ver" content="20261228092355">
+<meta name="app-ver" content="20261228092725">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -2879,6 +2879,8 @@ function capCount(){var c=capSt(),n=0;capAll().forEach(function(a){if(c.got[a.id
 /* 그림 → 캔버스 */
 function capTex(it,cb){if(CAPTEX[it.id]){cb(CAPTEX[it.id]);return}var img=new Image();img.onload=function(){var c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);CAPTEX[it.id]=c;cb(c)};img.onerror=function(){if(!it.rt){it.rt=1;setTimeout(function(){capTex(it,cb)},400)}};img.src=it.pic}
 function capPic(it,cb){cb('<img src="'+it.pic+'" alt="'+it.n+'">')}
+/* 기계 속 캡슐 수: 남은 피규어가 10개보다 적으면 남은 수 그대로, 그 밖에는 21개. 모두 모은 뒤에는 다시 나올 차례가 남은 수로 셈 */
+function capShow(){var c=capSt(),A=capAll(),n=A.filter(function(a){return !c.got[a.id]}).length||c.bag.length||A.length;return n<10?n:21}
 function capDraw(){var c=capSt(),A=capAll();if(!c.bag.length){var nw=A.filter(function(a){return !c.got[a.id]});c.bag=shuf((nw.length?nw:A).map(function(a){return a.id}))}var id=c.bag.shift(),it=A.filter(function(a){return a.id===id})[0]||A[0],k=it.id.charAt(0),was=capHas(k);
   st.coins=Math.max(0,(st.coins||0)-1);it.isNew=!c.got[it.id];c.got[it.id]=(c.got[it.id]||0)+1;save();showRew();var h=capHas(k);it.set=was[0]<was[1]&&h[0]===h[1]?CAPSET.filter(function(x){return x[0]===k})[0][1]:'';return it}
 function capWrite(it,back){capPic(it,function(h){var m=/src="([^"]+)"/.exec(h);trace(it.w.split(''),'d',0,{title:it.w+' 따라 쓰기',word:it.w,pic:m?m[1]:null,intro:J(it.w,'을','를')+' 한 글자씩 따라 써 볼까요?',onEnd:back})})}
@@ -2979,11 +2981,11 @@ function capsule(){
       /* 금빛 테두리 */rr(x,L-R*.09,by-R*.1,bw+R*.18,R*.2,R*.1);g=x.createLinearGradient(L,0,L+bw,0);g.addColorStop(0,'#e8b13c');g.addColorStop(.22,'#fff3c2');g.addColorStop(.5,'#f3c04f');g.addColorStop(.8,'#fff0b8');g.addColorStop(1,'#d99a26');x.fillStyle=g;x.fill();
       rr(x,wx-ww/2-9,wy-9,ww+18,wh+18,30);x.fillStyle=g;x.fill();x.beginPath();x.arc(kx,ky,kr*1.32,0,7);x.fillStyle=g;x.fill();x.beginPath();x.arc(kx,ky,kr*1.17,0,7);x.fillStyle='#fff';x.fill();/* 코인 구멍 */rr(x,sx-pw/2-4,sy-ph/2-4,pw+8,ph+8,pw*.36);x.fillStyle=g;x.fill();rr(x,sx-pw/2,sy-ph/2,pw,ph,pw*.28);x.fillStyle='#fff8e4';x.fill();rr(x,sx-pw*.11,sy-ph*.33,pw*.22,ph*.66,pw*.1);x.fillStyle='#4a3466';x.fill()}),
     knob=off(kr*2.2,kr*2.2,function(x){x.translate(kr*1.1,kr*1.1);for(var i=0;i<7;i++){x.beginPath();x.moveTo(0,0);x.arc(0,0,kr,i*6.283/7,(i+1)*6.283/7);x.closePath();x.fillStyle=CAPCOL[i];x.fill()}var g=x.createRadialGradient(-kr*.3,-kr*.3,0,0,0,kr);g.addColorStop(0,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,kr,0,7);x.fill();rr(x,-kr*.92,-kr*.24,kr*1.84,kr*.48,kr*.24);x.shadowColor='rgba(60,20,100,.35)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fff';x.fill()});
-  var mk=function(x,y,k){var b=M.Bodies.circle(x,y,r,{restitution:.5,friction:.1,frictionAir:.004,density:.001});b.k=k%7;caps.push(b);M.Composite.add(E.world,b);return b};for(i=0;i<21;i++)mk(cx-R*.5+(i%5)*R*.25+(Math.floor(i/5)%2)*8,cy-R*.62+Math.floor(i/5)*r*2.05,i*3);
+  var mk=function(x,y,k){var b=M.Bodies.circle(x,y,r,{restitution:.5,friction:.1,frictionAir:.004,density:.001});b.k=k%7;caps.push(b);M.Composite.add(E.world,b);return b};var i0=capShow();for(i=0;i<i0;i++)mk(cx-R*.5+(i%5)*R*.25+(Math.floor(i/5)%2)*8,cy-R*.62+Math.floor(i/5)*r*2.05,i*3);
   var ui=function(){if(!$('cptk'))return;var on=S.mode==='coin'||S.mode==='spin',n=Math.max(0,(st.coins||0)-(on?1:0)),can=capCan();$('cnc').textContent=n;$('cptk').innerHTML='<b>'+coinPic()+'<span>'+n+'</span></b>'+coinBar()+'<small>⭐ '+st.stars+' / 30 모으면 코인 하나 더!</small>';
     $('cpgo').innerHTML=can?'뽑기 <em>'+coinPic()+' 1</em>':coinPic('off')+' 코인이 필요해요';$('cpal').innerHTML='📒 나의 컬렉션 <em>'+capCount()+'/'+capAll().length+'</em>';$('cpgo').classList.toggle('dim',S.mode!=='idle'||!can);app.querySelector('.capstudy').classList.toggle('hot',!can&&S.mode==='idle')};
   var turn=function(){if(S.mode==='ready'){open();return}if(S.mode!=='idle')return;if(!capCan()){speak('코인이 없어요. 한글이나 숫자를 공부해서 별을 모으면 코인이 생겨요!');return}var q=cv.getBoundingClientRect();coinFly($('cptk').querySelector('b .coin'),q.left+sx*q.width/W,q.top+sy*q.height/H,pw*.9);S.mode='coin';S.t=0;S.nth=(S.nth||0)+1;ui()};
-  var open=function(){if(S.mode!=='ready')return;S.mode='open';var col=CAPCOL[S.cap.k];capReveal(S.it,col,function(){if(id!==VID)return;mk(cx+bkRand(-20,20),cy-R*.6,Math.floor(Math.random()*7));S.mode='idle';ui()});M.Composite.remove(E.world,S.cap);var k=caps.indexOf(S.cap);if(k>=0)caps.splice(k,1);S.cap=null};
+  var open=function(){if(S.mode!=='ready')return;S.mode='open';var col=CAPCOL[S.cap.k];capReveal(S.it,col,function(){if(id!==VID)return;for(var q=0,w=capShow();caps.length<w;q++)mk(cx-R*.5+(q%5)*R*.25+bkRand(-4,4),cy-R*.6+Math.floor(q/5)*r*2.05,Math.floor(Math.random()*7));S.mode='idle';ui()});M.Composite.remove(E.world,S.cap);var k=caps.indexOf(S.cap);if(k>=0)caps.splice(k,1);S.cap=null;/* 남은 수보다 많으면 등장 화면 뒤에서 덜어 냄 */for(var w=capShow();caps.length>w;)M.Composite.remove(E.world,caps.pop())};
   $('cpgo').onclick=turn;$('cpal').onclick=capAlbum;
   var P=function(e){var q=cv.getBoundingClientRect();return{x:(e.clientX-q.left)*W/q.width,y:(e.clientY-q.top)*H/q.height}};
   cv.addEventListener('pointerdown',function(e){e.preventDefault();var p=P(e);if(S.mode==='ready'&&p.y>by){open();return}
