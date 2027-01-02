@@ -12,9 +12,9 @@ aside div,output{background:#222342dc;color:white;border-radius:22px;display:blo
 aside button{color:#222342;padding:0;width:40px;height:40px;font-size:22px}aside b{display:inline-block;width:66px}
 #turbo{background:#ffda46;width:100%;font-size:15px}#turbo:disabled{background:#edeaf7;color:#625b73}
 @media(max-height:520px){aside{display:flex;align-items:center;gap:6px}#turbo{width:120px}section{top:19%}footer button{height:55px;width:70px}header{top:2%}}
-</style>
-<header><a href="../">⌂ 홈</a><progress max="500" value="0"></progress><strong>⭐ 0</strong><button id="pause" aria-label="일시 정지">Ⅱ</button></header>
+nav{position:fixed;top:calc(4% + 60px);left:50%;transform:translateX(-50%);display:flex;gap:6px}nav button{padding:8px 16px;white-space:nowrap;font-size:15px}nav [aria-pressed=true]{background:#ffdb49}section{top:calc(4% + 106px)}@media(max-height:540px){nav{left:8px;transform:none;flex-direction:column}section{top:17%}}canvas{touch-action:none}</style>
+<header><a href="../">⌂ 홈</a><progress max="500" value="0"></progress><strong>⭐ 0</strong><button id="pause" aria-label="일시 정지">Ⅱ</button></header><nav><button data-view="follow">주행</button><button data-view="front">정면</button><button data-view="orbit">360°</button></nav>
 <section><h1>류빈핑 공룡 레이싱</h1><p>별 3개를 모아 부스터를 써요!</p><button id="start" disabled>준비 중…</button></section>
 <div id="note"></div><aside><output id="rank">500 m</output><div><button id="minus" aria-label="속도 낮추기">−</button><b id="pace">보통</b><button id="plus" aria-label="속도 높이기">+</button></div><button id="turbo" disabled>⚡ 부스터 0/3</button></aside><footer><button aria-label="왼쪽">◀</button><button aria-label="오른쪽">▶</button></footer>
 <script type="importmap">{"imports":{"three":"./three.module.js","../utils/BufferGeometryUtils.js":"./BufferGeometryUtils.js"}}</script>
-<script type="module" src="./game.js?v=2"></script></html>
+<script type="module" src="./game.js?v=3"></script></html>
